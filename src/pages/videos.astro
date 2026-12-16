@@ -14,22 +14,22 @@ const secciones: { cat: Video['categoria']; titulo: string; txt: string }[] = [
   {
     cat: 'animacion',
     titulo: 'Animación',
-    txt: 'La intro cómic, el final, el teaser 3D de 2014 y el animatic de la película original. Algunos todavía no están publicados: van a aparecer acá.',
+    txt: 'La intro cómic, el final, el teaser 3D de 2014 y el animatic de la película original.',
   },
-  { cat: 'making-of', titulo: 'Making of', txt: 'Speed paints y procesos.' },
+  { cat: 'making-of', titulo: 'Making of', txt: 'Teníamos más, pero quedaron en algún disco rígido que nadie sabe dónde está.' },
   { cat: 'comunidad', titulo: 'La comunidad lo jugó', txt: 'Más de 130 videos de gente de todo el mundo. Estos son algunos de los más vistos.' },
   { cat: 'resena', titulo: 'Reseñas en video', txt: '' },
-  { cat: 'entrevista', titulo: 'Entrevistas', txt: '' },
 ];
 ---
 
-<Base title="Videos" description="Trailers, animación, gameplays de la comunidad y entrevistas de Juanito Arcade Mayhem.">
+<Base title="Videos" description="Trailers, animación, gameplays de la comunidad y reseñas de Juanito Arcade Mayhem.">
   <PageHeader
     eyebrow="Videos"
     title='Trailers, animación <span class="hl">y mucho gameplay</span>'
   >
     <nav class="jump" aria-label="Categorías">
       {secciones.filter((s) => videos.some((v) => v.categoria === s.cat)).map((s) => <a href={`#${s.cat}`}>{s.titulo}</a>)}
+      <a href={u('/prensa/#tv')}>Entrevistas →</a>
       <a href={u('/musica/')}>Música →</a>
     </nav>
   </PageHeader>
@@ -49,7 +49,7 @@ const secciones: { cat: Video['categoria']; titulo: string; txt: string }[] = [
               {list.map((v) => (
                 <li data-reveal>
                   <div class="vids__v">
-                    <YouTube id={v.youtubeId} title={v.titulo} />
+                    <YouTube id={v.youtubeId} title={v.titulo} spoiler={v.spoiler} />
                     {v.inedito && <span class="vids__ined">Inédito</span>}
                   </div>
                   <p class="vids__t">{v.titulo}</p>
@@ -113,7 +113,8 @@ const secciones: { cat: Video['categoria']; titulo: string; txt: string }[] = [
     bottom: 0.7rem;
     left: 0.7rem;
     z-index: 2;
-    padding: 0.35em 0.85em;
+    /* texto centrado: medio píxel más abajo y sin el espaciado que queda después de la última letra */
+    padding: calc(0.35em + 0.5px) calc(0.85em - 0.08em) calc(0.35em - 0.5px) 0.85em;
     border-radius: var(--radius-pill);
     background: var(--lime);
     color: #0b1206;
@@ -140,6 +141,7 @@ const secciones: { cat: Video['categoria']; titulo: string; txt: string }[] = [
   }
   .vids__n {
     margin: 0.3rem 0 0;
+    white-space: pre-line; /* un \n en la nota de videos.json baja de renglón */
     font-size: 0.9rem;
     color: var(--ink-dim);
   }

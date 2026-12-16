@@ -7,8 +7,9 @@ interface Props {
   id?: string;
   title: string;
   hd?: boolean; // miniatura en alta (maxresdefault, 1280×720): solo para videos que la tienen, como el trailer de la home
+  spoiler?: boolean; // tapa el video con una advertencia hasta que se elige verlo
 }
-const { id, title, hd = false } = Astro.props;
+const { id, title, hd = false, spoiler = false } = Astro.props;
 ---
 
 {
@@ -25,6 +26,18 @@ const { id, title, hd = false } = Astro.props;
         />
         <span class="yt__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5 21 12 6 20.5z" /></svg></span>
       </button>
+      {spoiler && (
+        <div class="yt__spoiler" role="group" aria-label="Advertencia de spoilers">
+          <p class="yt__spoiler-t">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 6 .01 0L12 14m0 3v.01" /></svg>
+            Contenido con spoilers
+          </p>
+          <p class="yt__spoiler-txt">
+            Revela detalles importantes de la trama y el desarrollo del juego. Si todavía no lo jugaste, te recomendamos no continuar.
+          </p>
+          <button class="yt__ver" type="button">Ver igual</button>
+        </div>
+      )}
     </div>
   ) : (
     <div class="yt yt--soon">
@@ -133,6 +146,93 @@ const { id, title, hd = false } = Astro.props;
     height: 100%;
     border: 0;
   }
+  /* advertencia de spoilers: la miniatura queda borrosa detrás, con cinta de peligro arriba y abajo */
+  .yt__spoiler {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 1.4rem 1.2rem;
+    text-align: center;
+    background: rgb(3 14 18 / 0.6);
+  }
+  /* la miniatura en sí se desenfoca (sin backdrop-filter, que se reserva para el menú) */
+  .yt:has(.yt__spoiler) img {
+    filter: blur(12px) brightness(0.7);
+    scale: 1.1;
+  }
+  .yt:has(.yt__spoiler) .yt__play {
+    display: none;
+  }
+  .yt__spoiler::before,
+  .yt__spoiler::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, var(--lime) 0 12px, #0b0f10 12px 24px);
+  }
+  .yt__spoiler::before {
+    top: 0;
+  }
+  .yt__spoiler::after {
+    bottom: 0;
+  }
+  .yt__spoiler p {
+    margin: 0;
+  }
+  .yt__spoiler-t {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-heading);
+    font-size: clamp(0.85rem, 4.6cqi, 1.3rem);
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  .yt__spoiler-t svg {
+    width: 1.2em;
+    height: 1.2em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .yt__spoiler-txt {
+    max-width: 34em;
+    font-size: clamp(0.72rem, 3.3cqi, 0.95rem);
+    line-height: 1.35;
+    color: var(--ink-dim);
+    text-wrap: balance;
+  }
+  /* mismo tamaño que la etiqueta «Inédito» de la página de videos */
+  .yt__ver {
+    margin-top: 0.75rem;
+    /* el borde de 1px se descuenta arriba y abajo; el texto baja medio píxel para quedar
+       centrado y a la derecha se descuenta el espaciado que queda después de la última letra */
+    padding: calc(0.35em - 0.5px) calc(0.85em - 0.08em) calc(0.35em - 1.5px) 0.85em;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    line-height: inherit;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--lime);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .yt__ver:hover,
+  .yt__ver:focus-visible {
+    background: var(--lime);
+    color: #0b0f10;
+  }
   .yt--soon {
     display: grid;
     place-items: center;
@@ -177,6 +277,11 @@ const { id, title, hd = false } = Astro.props;
 
   document.querySelectorAll<HTMLElement>('[data-yt]').forEach((box) => {
     const btn = box.querySelector('button')!;
+    // spoiler: «Ver igual» saca la advertencia y deja el video listo para reproducir
+    box.querySelector('.yt__ver')?.addEventListener('click', () => {
+      box.querySelector('.yt__spoiler')?.remove();
+      btn.focus();
+    });
     // precarga la API al acercarse al video con el mouse o el teclado, así el clic responde rápido.
     // Con el dedo no: en iPhone, cargar algo al "pasar por encima" obliga a tocar dos veces.
     const conMouse = (e: PointerEvent) => {

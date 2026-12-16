@@ -219,7 +219,8 @@
     "idioma": "es",
     "tipo": "nota",
     "url": "https://miarcade.com/un-remember-arcade-en-un-videojuego-actual-juanito-arcade-mayhem/",
-    "resumen": "Un sitio español dedicado al arcade lo celebra como un «remember» de salón recreativo hecho con herramientas actuales."
+    "resumen": "Un sitio español dedicado al arcade lo celebra como un «remember» de salón recreativo hecho con herramientas actuales.",
+    "oculto": true
   },
   {
     "id": "neoteo-adorable-homenaje",

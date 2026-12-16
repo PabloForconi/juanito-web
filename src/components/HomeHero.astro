@@ -62,7 +62,7 @@ const clonos = [
   </div>
 
   <div class="hh__char hh__char--gluk" data-depth="0.7" data-char="gluk">
-    <div class="m" data-egg-tap>
+    <div class="m">
       <Image
         src={gluk}
         alt="Gluk, el alien, en su platillo con una pistola"
@@ -190,12 +190,6 @@ const clonos = [
     bottom: 6vh;
     width: min(29vw, 47vh);
     max-width: 560px;
-  }
-  /* Gluk recibe toques: 5 seguidos disparan el easter egg (en celular no hay código Konami) */
-  .hh__char--gluk [data-egg-tap] {
-    pointer-events: auto;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
   }
   .hh__char--gluk {
     right: 5vw;

@@ -29,6 +29,14 @@ export interface Personaje {
   oculto?: boolean; // true = no se muestra en el sitio (queda en los datos)
 }
 
+export interface PowerUp {
+  slug: string;
+  nombre: string; // nombre en español del propio juego
+  tipo: 'Arma' | 'Power-up';
+  descripcion: string;
+  img: string;
+}
+
 export interface Enemigo {
   slug: string;
   nombre: string; // en español
@@ -52,6 +60,7 @@ export interface Nota {
   resumen: string; // resumen propio, máx. ~30 palabras (no copiar texto)
   destacada?: boolean;
   caida?: boolean; // el link original ya no existe: la nota no se muestra
+  oculto?: boolean; // se saca del sitio a pedido del dueño (queda en los datos)
   portada?: string; // imagen propia (ruta en src/assets) para las destacadas
 }
 
@@ -72,6 +81,7 @@ export interface Video {
   categoria: 'oficial' | 'animacion' | 'comunidad' | 'entrevista' | 'making-of' | 'resena' | 'musica';
   vistas?: number;
   inedito?: boolean; // material que nunca se había mostrado: lleva el sello «Inédito»
+  spoiler?: boolean; // muestra el final del juego: el video arranca tapado con una advertencia
   nota?: string;
 }
 
@@ -90,7 +100,7 @@ export interface Hito {
   fecha: string;
   titulo: string;
   texto: string;
-  categoria: 'origen' | 'desarrollo' | 'evento' | 'lanzamiento' | 'prensa' | 'comunidad' | 'legado';
+  categoria: 'origen' | 'desarrollo' | 'evento' | 'lanzamiento' | 'prensa' | 'comunidad' | 'difusion' | 'legado';
   img?: string | string[]; // una o varias imágenes (miniaturas que se abren en el visor)
   // imagen tomada de un evento (sus nombres llevan huella y cambian al re-exportar):
   // n = posición en [flyer, ...fotos]; 0 por defecto
@@ -195,4 +205,10 @@ export interface Records {
   tabla: { ini: string; tiempo: string; puntaje: number; nuevo?: boolean }[];
   // pie: año y lugar de la foto; foco/zoom: recorte de la miniatura (el visor muestra la foto entera)
   fotos: { img: string; titulo: string; fecha: string; pie?: string; foco?: string; zoom?: number }[];
+}
+
+// Lámina de Juanito disfrazado (galería): cada tira es una fila de la lámina original.
+export interface TiraDisfraces {
+  img: string; // img
+  figuras: { nombre: string; de: string; x: number }[]; // x: centro de la figura, en % del ancho
 }

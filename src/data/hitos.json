@@ -8,21 +8,10 @@
   },
   {
     "fecha": "2011-04",
-    "titulo": "Logo original y animatic del opening",
-    "texto": "Nace el logo animado «Juanito vs. las Clonocélulas Mutantes del Espacio Exterior» y un **animatic de 57 segundos** en lápiz color azul.",
-    "categoria": "origen"
-  },
-  {
-    "fecha": "2011-05-12",
-    "titulo": "El brief original",
-    "texto": "Un marcianito histérico despierta a Juanito, le pone una olla de casco, le da una pistola espacial y lo patea por la ventana. Un **shooter estilo Pang** en la calle del barrio, con un perro que desentierra power-ups.",
-    "categoria": "origen"
-  },
-  {
-    "fecha": "2011-07",
-    "titulo": "El pitch book",
-    "texto": "Trece páginas para vender el juego: sinopsis, personajes y una panorámica enorme de la ciudad.",
-    "categoria": "origen"
+    "titulo": "Juanito vs. las Clonocélulas Mutantes del Espacio Exterior",
+    "texto": "Así se llamaba al principio: un nombre interminable, un animatic que nunca se produjo y hasta un pitch book para venderlo.",
+    "categoria": "origen",
+    "img": "archivo/galeria/afiche/logo-en-el-cielo.jpg"
   },
   {
     "fecha": "2012-10-24",
@@ -59,7 +48,8 @@
     "fecha": "2015-04",
     "titulo": "Nace el gabinete arcade",
     "texto": "Gracias a Tu Arcade, Juanito tiene **su propio mueble**, verde y con marquesina luminosa. La primera foto fechada es del 22 de abril: «Sobreviviste 13:32».",
-    "categoria": "desarrollo"
+    "categoria": "desarrollo",
+    "img": "archivo/galeria/arcade/arcade-primera-foto.jpg"
   },
   {
     "fecha": "2015-09",
@@ -159,6 +149,13 @@
     "img": "archivo/galeria/promo/100-mil-descargas.jpg"
   },
   {
+    "fecha": "2018-04-12",
+    "titulo": "#FichineAR en Malditos Games",
+    "texto": "Pablo Forconi y Joaquín Ibarlucía se sientan en el estudio de **Malditos Games** para hablar de Juanito en #FichineAR, la sección de juegos argentinos.",
+    "categoria": "prensa",
+    "img": "archivo/historia/malditos-games-2018.jpg"
+  },
+  {
     "fecha": "2018-08-01",
     "titulo": "Llega a iOS",
     "texto": "Arcade Mayhem Shooter sale en el App Store, free-to-play. **Pocket Gamer le pone 4 estrellas**.",
@@ -187,18 +184,27 @@
     "categoria": "legado"
   },
   {
+    "fecha": "2021-11-03",
+    "titulo": "Juanito en la pantalla chica",
+    "texto": "La serie **Fichines** celebra el amor por estas máquinas, y Juanito no podía quedar afuera. Grabado en 2021, estrenado en YouTube en 2026.",
+    "categoria": "difusion",
+    "img": [
+      "archivo/historia/fichines-2021-3.jpg",
+      "archivo/historia/fichines-2021-2.jpg",
+      "archivo/historia/fichines-2021-1.jpg"
+    ]
+  },
+  {
     "fecha": "2022",
     "titulo": "Juanito Blockits, el juego de mesa",
     "texto": "El Dragón Azul publica **Juanito Blockits**, un roll & write diseñado por Alejandra Pini, con licencias en Chile y Alemania.",
-    "categoria": "legado",
-    "link": "https://www.eldragonazul.com.ar/juegos/juanito-blockits/"
+    "categoria": "legado"
   },
   {
     "fecha": "2024-04-14",
     "titulo": "La comunidad lo redescubre",
     "texto": "Jaba Play sube todos los jefes y el final: **296 mil vistas**, el video de Juanito más visto. Días después, Pepe el Mago arranca su serie de let's plays.",
-    "categoria": "comunidad",
-    "link": "https://www.youtube.com/watch?v=02grYTDfZd0"
+    "categoria": "comunidad"
   },
   {
     "fecha": "2026-11",

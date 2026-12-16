@@ -551,7 +551,7 @@ EVENTOS = [
          oculto=True,  # oculto por ahora (pedido del dueño)
          lugar="Zapiola 2450, Belgrano, CABA",
          descripcion="Fiesta por el primer aniversario del lanzamiento en Steam.",
-         flyer="Difusion/Facebook/Varios/primer_anio_v1.jpg", fotos=[]),
+         flyer="Difusion/Facebook/Varios/primer_anio_v1b.png", fotos=[]),
     # Sin fotos todavía. Fuente: indiehoy.com/agenda/fichinait-vol-3-fiesta-videojuegos-la-comunidad-del-sotano
     # (anuncia "Juanito Arcade" entre las máquinas)
     dict(slug="fichinait-3", nombre="Fichinait Vol. 3", fecha="2017-10-07",
@@ -989,6 +989,14 @@ def export_historia() -> None:
         print(f"  -> {out.relative_to(ASSETS).as_posix()}")
 
 
+def export_afiches_extra() -> None:
+    """Afiches sumados después (diciembre 2026). Van aparte del grupo galeria porque
+    galeria.json tiene ediciones a mano que ese grupo pisaría."""
+    print("afiches-extra")
+    export_image("Artbook/Material/poster_movie_03.jpg", "archivo/galeria/afiche/poster-from-another-world", 2000)
+    export_image("Artbook/Material/Placa_Inicio_V1.jpg", "archivo/galeria/afiche/placa-inicio", 1920)
+
+
 # -------------------------------------------------------------------- main
 
 GROUPS = {
@@ -999,6 +1007,7 @@ GROUPS = {
     "radio": export_radio,
     "home": export_home,
     "historia": export_historia,
+    "afiches-extra": export_afiches_extra,
 }
 
 if __name__ == "__main__":

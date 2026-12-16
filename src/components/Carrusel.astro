@@ -1,6 +1,7 @@
 ---
 /**
- * Selector de mundos estilo "pantalla de selección" del juego.
+ * Carrusel estilo "pantalla de selección" del juego: lo usan los mundos y los power-ups.
+ * Las imágenes de un mismo carrusel tienen que compartir el tamaño de lienzo.
  * Dos modos según el dispositivo:
  *  - Táctil (celular/tablet): scroll horizontal NATIVO con scroll-snap. Es lo más
  *    fluido en un teléfono (inercia y rebote del propio sistema).
@@ -11,32 +12,36 @@
  */
 import { Image } from 'astro:assets';
 import { maybeAsset } from '../lib/assets';
-import type { Mundo } from '../data/types';
 
-interface Props {
-  mundos: Mundo[];
+interface Item {
+  nombre: string;
+  descripcion: string;
+  img?: string; // ruta en src/assets
+  etiqueta: string; // arriba del nombre, ej. "Mundo 01"
+  de?: string; // en gris al lado de la etiqueta, ej. "08"
+  flip?: boolean; // espejar la imagen
 }
-const { mundos } = Astro.props;
-// Numeración solo para los mundos "normales"; el entrenamiento y el jefe final
-// muestran su etiqueta (campo `especial`) en lugar de "Mundo N".
-const total = mundos.filter((m) => !m.especial).length;
-let n = 0;
-const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
+interface Props {
+  items: Item[];
+  nombre: string; // qué se recorre, en plural (para lectores de pantalla)
+  chico?: boolean; // piezas más chicas, se ven varias a la vez
+}
+const { items, nombre, chico = false } = Astro.props;
 ---
 
-<div class="wc" data-wc>
+<div class:list={['wc', chico && 'wc--chico']} data-wc>
   <div class="wc__stage">
-    <button class="wc__nav wc__nav--prev" type="button" aria-label="Mundo anterior" data-prev>‹</button>
-    <div class="wc__viewport" data-viewport tabindex="0" aria-label="Mundos (usá las flechas del teclado para recorrerlos)">
+    <button class="wc__nav wc__nav--prev" type="button" aria-label="Anterior" data-prev>‹</button>
+    <div class="wc__viewport" data-viewport tabindex="0" role="group" aria-label={`${nombre} (se recorre con las flechas del teclado)`}>
       <ul class="wc__track" data-track>
         {
-          mundos.map((m, i) => {
-            const chip = maybeAsset(m.chip);
+          items.map((m, i) => {
+            const chip = maybeAsset(m.img);
             return (
-              <li class:list={['wc__item', i === 0 && 'is-on']} data-i={i}>
+              <li class:list={['wc__item', i === 0 && 'is-on']} data-i={i} style={`--i:${i}`}>
                 <button type="button" class:list={['wc__card', m.flip && 'is-flip']} aria-label={m.nombre} data-go={i} tabindex="-1">
                   {chip && (
-                    <Image src={chip} alt="" widths={[440, 546, 819]} sizes="(max-width: 700px) 100vw, 546px" draggable="false" loading={i < 3 ? 'eager' : 'lazy'} />
+                    <Image src={chip} alt="" widths={chico ? [390, 590, 880] : [440, 546, 819]} sizes={chico ? '(max-width: 700px) 80vw, 391px' : '(max-width: 700px) 100vw, 546px'} draggable="false" loading={i < 3 ? 'eager' : 'lazy'} />
                   )}
                 </button>
               </li>
@@ -45,32 +50,26 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
         }
       </ul>
     </div>
-    <button class="wc__nav wc__nav--next" type="button" aria-label="Mundo siguiente" data-next>›</button>
+    <button class="wc__nav wc__nav--next" type="button" aria-label="Siguiente" data-next>›</button>
   </div>
 
-  <!-- texto del mundo activo: todos apilados en la misma celda, solo cambia la opacidad -->
+  <!-- texto del elemento activo: todos apilados en la misma celda, solo cambia la opacidad -->
   <div class="wc__info" aria-live="polite">
     {
-      mundos.map((m, i) => (
+      items.map((m, i) => (
         <article class:list={['wc__panel', i === 0 && 'is-on']} data-panel={i} aria-hidden={i !== 0 ? 'true' : undefined}>
           <p class="wc__num">
-            {etiqueta[i] ? (
-              <>
-                Mundo {String(etiqueta[i]).padStart(2, '0')} <span>/ {String(total).padStart(2, '0')}</span>
-              </>
-            ) : (
-              m.especial
-            )}
+            {m.etiqueta} {m.de && <span>/ {m.de}</span>}
           </p>
-          <h3 class="wc__title">{m.nombre}</h3>
+          <h3 class="wc__title" style={`--letras:${m.nombre.length}`}>{m.nombre}</h3>
           <p class="wc__desc">{m.descripcion}</p>
         </article>
       ))
     }
   </div>
 
-  <div class="wc__dots" aria-label="Elegir mundo">
-    {mundos.map((m, i) => <button type="button" class:list={['wc__dot', i === 0 && 'is-on']} aria-label={m.nombre} data-dot={i} />)}
+  <div class="wc__dots" role="group" aria-label={`Elegir: ${nombre}`}>
+    {items.map((m, i) => <button type="button" class:list={['wc__dot', i === 0 && 'is-on']} aria-label={m.nombre} data-dot={i} />)}
   </div>
 </div>
 
@@ -87,6 +86,7 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     /* tamaño real de los cartuchos (546 px, todos con el mismo lienzo); en pantallas
        chicas se achican todos por igual */
     --card: min(546px, 80vw);
+    --sep: 3rem; /* aire entre una pieza y la otra */
     overflow: hidden;
     padding: 1.5rem 0 2.5rem;
     cursor: grab;
@@ -94,6 +94,14 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     outline: none;
     user-select: none;
     -webkit-user-select: none;
+  }
+  .wc--chico {
+    padding-top: 0;
+  }
+  .wc--chico .wc__viewport {
+    --card: 391px; /* el lienzo trae aire a los costados */
+    --sep: 1.5rem;
+    padding: 0.5rem 0 1.5rem;
   }
   .wc__viewport.is-dragging {
     cursor: grabbing;
@@ -107,7 +115,9 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
   }
   .wc__item {
     position: relative;
-    flex: 0 0 var(--card);
+    box-sizing: border-box;
+    flex: 0 0 calc(var(--card) + var(--sep));
+    padding-inline: calc(var(--sep) / 2);
   }
   /* sombra barata debajo del cartucho (en vez de filter: drop-shadow, caro de repintar) */
   .wc__item::after {
@@ -151,6 +161,27 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     transform: scaleX(-1);
   }
 
+  /* mundos: los cartuchos flotan suave, cada uno a su ritmo (duración y arranque distintos
+     según la posición) y la sombra se achica cuando suben. Solo translate/scale: no repinta. */
+  .wc:not(.wc--chico) .wc__card img,
+  .wc:not(.wc--chico) .wc__item::after {
+    animation: var(--flota) calc(3.4s + mod(var(--i), 3) * 0.55s) ease-in-out calc(var(--i) * -1.37s) infinite alternate;
+  }
+  .wc:not(.wc--chico) .wc__card img {
+    --flota: flota;
+  }
+  .wc:not(.wc--chico) .wc__item::after {
+    --flota: flota-sombra;
+  }
+  @keyframes flota {
+    from { translate: 0 3px; }
+    to { translate: 0 -9px; }
+  }
+  @keyframes flota-sombra {
+    from { scale: 1; opacity: 1; }
+    to { scale: 0.82; opacity: 0.65; }
+  }
+
   /* Modo táctil: scroll nativo con imán al centro */
   .wc__viewport.is-native {
     overflow-x: auto;
@@ -166,7 +197,7 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
   }
   .wc__viewport.is-native .wc__track {
     width: max-content;
-    padding-inline: calc((100vw - var(--card)) / 2);
+    padding-inline: calc((100vw - var(--card) - var(--sep)) / 2);
     will-change: auto;
   }
   .wc__viewport.is-native .wc__item {
@@ -206,6 +237,7 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     justify-items: center;
     text-align: center;
     padding: 0 clamp(1rem, 4vw, 2rem);
+    container-type: inline-size; /* para achicar los nombres largos (ver .wc__title) */
   }
   .wc__panel {
     grid-area: 1 / 1;
@@ -239,13 +271,21 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     margin: 0;
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(1.8rem, 4vw, 3rem);
+    /* en una línea: si el nombre no entra en el ancho del texto, la letra se achica lo justo
+       (cada letra mayúscula de Rubik Black ocupa ~0.72 de su tamaño) */
+    font-size: min(clamp(1.8rem, 4vw, 3rem), 100cqi / (var(--letras) * 0.72));
     line-height: 1;
     text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .wc--chico .wc__panel {
+    max-width: 44rem;
   }
   .wc__desc {
     margin: 0.3rem 0 0;
+    white-space: pre-line; /* un \n en la descripción baja de renglón */
     color: var(--ink-dim);
+    text-wrap: balance; /* renglones parejos, sin una palabra suelta al final */
   }
 
   .wc__dots {
@@ -272,10 +312,15 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
   @media (max-width: 700px) {
     .wc__viewport {
       --card: 80vw;
+      --sep: 4vw;
+    }
+    .wc--chico .wc__viewport {
+      --card: 80vw;
+      --sep: 0px;
     }
     /* en el celular, los cartuchos más grandes: las imágenes traen margen transparente
        (todas comparten el mismo lienzo), así que se agrandan sin taparse con los vecinos */
-    .wc__card img {
+    .wc:not(.wc--chico) .wc__card img {
       scale: 1.12;
     }
     .wc__nav {
@@ -283,6 +328,10 @@ const etiqueta = mundos.map((m) => (m.especial ? null : ++n));
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .wc .wc__card img,
+    .wc .wc__item::after {
+      animation: none;
+    }
     .wc__card,
     .wc__panel,
     .wc__dot {

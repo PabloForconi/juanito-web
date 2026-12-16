@@ -4,12 +4,13 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Gallery from '../components/Gallery.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { maybeAsset } from '../lib/assets';
+import { asset, maybeAsset } from '../lib/assets';
 import { fecha } from '../lib/format';
 import galeriaData from '../data/galeria.json';
 import fanartData from '../data/fanart.json';
 import hitosData from '../data/hitos.json';
-import type { ItemGaleria, FanArt, Hito } from '../data/types';
+import disfracesData from '../data/disfraces.json';
+import type { ItemGaleria, FanArt, Hito, TiraDisfraces } from '../data/types';
 
 // las imágenes que ya están en la línea de tiempo (Historia) no se repiten acá
 const enHistoria = new Set((hitosData as Hito[]).flatMap((h) => (h.img ? [h.img].flat() : [])));
@@ -38,11 +39,13 @@ const cats: { id: ItemGaleria['categoria']; titulo: string; txt: string }[] = [
   { id: 'concept', titulo: 'Concept art y bocetos', txt: '' },
   { id: 'fondos', titulo: 'Fondos', txt: 'Pensados como wallpapers. ¡Todo tan demodé!' },
   { id: 'posters', titulo: 'Pósters', txt: 'Edición limitada, a $25 cada uno. Con 25 pesos te hacías alto guiso. Pero el guiso no te adorna la pared.' },
-  { id: 'merch', titulo: 'Merch', txt: 'Remeras.' },
+  // Merch oculto por ahora (pedido del dueño, 12/2026): las piezas siguen en galeria.json con
+  // categoria «merch»; para mostrarlo de nuevo, volver a poner esta línea:
+  // { id: 'merch', titulo: 'Merch', txt: 'Remeras.' },
   { id: 'promo', titulo: 'Piezas de difusión', txt: 'Fechas especiales, hitos y campañas en redes.' },
 ];
 // Afiches: orden elegido por el dueño, en dos filas (2 arriba y 3 abajo) para que se vean más grandes
-const ordenAfiches = ['poster-limpio', 'logo-en-el-cielo', 'poster-clasico', 'ascii-codename-juanito', 'poster-v3'];
+const ordenAfiches = ['poster-limpio', 'placa-inicio', 'poster-clasico', 'poster-from-another-world', 'poster-v3'];
 const filasAfiches = [2, 3];
 // Piezas de difusión: mosaico de 7 columnas × 6 filas a todo el ancho, sin huecos.
 // `lugar` es la posición en PC (fila inicio / columna inicio / fila fin / columna fin); en el celular
@@ -94,6 +97,7 @@ const enFilas = (lista: ItemGaleria[], filas: number[]) => {
   });
   return out;
 };
+const tiras = (disfracesData as TiraDisfraces[]).map((t) => ({ ...t, src: asset(t.img) }));
 const presentes = cats.filter((c) => galeria.some((g) => g.categoria === c.id));
 const artbook = galeria.filter((g) => g.categoria === 'artbook');
 const portadaArtbook = maybeAsset(artbook[0]?.img);
@@ -102,7 +106,12 @@ const portadaArtbook = maybeAsset(artbook[0]?.img);
 <Base title="Galería" description="Arte, afiches, merch y el fan art de Juanito Arcade Mayhem.">
   <PageHeader eyebrow="Galería" title='Arte, afiches <span class="hl">y fan art</span>' lead="Afiches, concept art, fondos, merch y los dibujos que hizo la comunidad.">
     <nav class="jump" aria-label="Categorías">
-      {presentes.map((c) => <a href={`#${c.id}`}>{c.titulo}</a>)}
+      {presentes.map((c) => (
+        <>
+          <a href={`#${c.id}`}>{c.titulo}</a>
+          {c.id === 'afiche' && <a href="#disfraces">Disfraces</a>}
+        </>
+      ))}
       {artbook.length > 0 && <a href="#artbook">Artbook</a>}
       <a href="#fanart">Fan art</a>
     </nav>
@@ -110,6 +119,7 @@ const portadaArtbook = maybeAsset(artbook[0]?.img);
 
   {
     presentes.map((c) => (
+      <>
       <section class="section--tight" id={c.id}>
         <div class="container">
           <div data-reveal>
@@ -151,6 +161,32 @@ const portadaArtbook = maybeAsset(artbook[0]?.img);
           ))}
         </div>
       </section>
+      {c.id === 'afiche' && (
+        <section class="section--tight" id="disfraces">
+          <div class="container">
+            <div data-reveal>
+              <h2 class="h2">Juanito disfrazado</h2>
+              <p class="lead">Concept art: el pijama se puede cambiar por un rato.</p>
+            </div>
+            <div class="tiras gap">
+              {tiras.map((t) => (
+                <figure class="tira" data-reveal>
+                  <Image src={t.src} alt={`Juanito disfrazado de ${t.figuras.map((f) => f.nombre).join(', ')}`} widths={[600, 900, 1443]} sizes="(max-width: 899px) 100vw, 600px" />
+                  <figcaption>
+                    {t.figuras.map((f) => (
+                      <span style={`--x:${f.x}%`}>
+                        <b>{f.nombre}</b>
+                        {f.de && f.de !== f.nombre && <small>{f.de}</small>}
+                      </span>
+                    ))}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      </>
     ))
   }
 
@@ -241,6 +277,55 @@ const portadaArtbook = maybeAsset(artbook[0]?.img);
   }
   .gap {
     margin-top: 1.5rem;
+  }
+  /* dos tiras por fila en PC; una debajo de la otra en el celular */
+  .tiras {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 900px) {
+    .tiras {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .tira {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #4e4e50; /* el gris de la lámina */
+    container-type: inline-size;
+  }
+  .tira img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* cada nombre va centrado debajo de su figura; la franja crece con el nombre más largo */
+  .tira figcaption {
+    display: grid;
+    padding: 0.5rem 0;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .tira figcaption span {
+    grid-area: 1 / 1;
+    width: 24%;
+    margin-left: calc(var(--x) - 12%);
+    display: grid;
+    align-content: center;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .tira b {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(0.72rem, 2.6cqi, 1rem);
+    color: var(--ink);
+  }
+  .tira small {
+    font-family: var(--font-ui);
+    font-size: clamp(0.6rem, 1.9cqi, 0.78rem);
+    color: var(--ink-dim);
   }
   .serie {
     margin-top: clamp(2rem, 4vw, 3rem);

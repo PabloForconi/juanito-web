@@ -56,7 +56,6 @@
     "fecha": "2015-10-28",
     "youtubeId": "bEgnlkaSHkw",
     "categoria": "oficial",
-    "vistas": 1828,
     "nota": "Chicos y grandes jugando en la sala Ar.Cade, el catálogo de videojuegos argentinos de Tecnópolis."
   },
   {
@@ -65,7 +64,6 @@
     "canal": "Game Ever Studio",
     "youtubeId": "t5EmE-euPU0",
     "categoria": "oficial",
-    "vistas": 1617,
     "nota": "Anuncio del primer pijama cosmético de regalo. Juanito siempre fue de vestirse para la ocasión (en pijama)."
   },
   {
@@ -75,7 +73,6 @@
     "fecha": "2017",
     "youtubeId": "SrUt-f0PrS4",
     "categoria": "making-of",
-    "vistas": 1347,
     "nota": "Speed paint de Leo Cirius: el fondo del mundo de Donkey Kong, de galpón vacío a mono gigante."
   },
   {
@@ -86,16 +83,17 @@
     "youtubeId": "ME8IRqTD8S0",
     "categoria": "animacion",
     "inedito": true,
-    "nota": "Teaser cinemático en 3D (Maya + After Effects): un galpón de arcades abandonados, un satélite, un rayo verde y la máquina de Juanito que se enciende. Cerraba con «Coming soon November 2014»."
+    "nota": "Un galpón de arcades abandonados, un extraño rayo verde y la máquina de Juanito que se enciende por primera vez.\nCerraba con «Coming soon November 2014»."
   },
   {
     "id": "animatic-opening-2011",
     "titulo": "Animatic del opening (2011)",
     "canal": "Game Ever Studio",
     "fecha": "2011-04",
+    "youtubeId": "XLFcJEjLIM0",
     "categoria": "animacion",
     "inedito": true,
-    "nota": "57 segundos de storyboard animado en lápiz azul: la casa, Gluk en su platillo y Juanito. El único rastro en video de la versión animada que quedó en el camino."
+    "nota": "La primera visita de Gluk: aterriza, despierta a Juanito y le da el arma para salvar la Tierra. Juanito se vuelve a dormir. Dos veces."
   },
   {
     "id": "intro-comic-2017",
@@ -111,14 +109,17 @@
     "titulo": "Ending + créditos",
     "canal": "Game Ever Studio",
     "fecha": "2017-09",
+    "youtubeId": "laZezu6MpTI",
     "categoria": "animacion",
-    "nota": "Spoiler alert. El final animado en 2D, con el dedo luminoso de E.T., la placa «TO BE JUANITED» y los créditos completos hasta «Thank you for playing!»."
+    "spoiler": true,
+    "nota": "El final animado en 2D, con el dedo luminoso de E.T., la placa «TO BE JUANITED» y los créditos completos hasta «Thank you for playing!»."
   },
   {
     "id": "logo-original-2011",
     "titulo": "Logo original: Juanito vs. las Clonocélulas Mutantes del Espacio Exterior",
     "canal": "Game Ever Studio",
     "fecha": "2011-04",
+    "youtubeId": "9skvmGudnOo",
     "categoria": "animacion",
     "inedito": true,
     "nota": "15 segundos de logo animado de los primeros tiempos, cuando Juanito todavía tenía nombre de película clase B."
@@ -198,15 +199,6 @@
     "youtubeId": "xCUe0vyxI30",
     "categoria": "comunidad",
     "vistas": 19252
-  },
-  {
-    "id": "savchyn-bosses-ending",
-    "titulo": "All Bosses & Ending",
-    "canal": "TheSavchynGames",
-    "fecha": "2025",
-    "youtubeId": "Q7MGdbUGFfs",
-    "categoria": "comunidad",
-    "vistas": 17141
   },
   {
     "id": "tapgameplay-mobile",
@@ -356,6 +348,15 @@
     "youtubeId": "-E_t4OP6DkQ",
     "categoria": "entrevista",
     "nota": "Visita al estudio de Game Ever."
+  },
+  {
+    "id": "fichines-ep05",
+    "titulo": "FICHINES EP 05 | Fichines nacionales",
+    "canal": "Flixxo",
+    "fecha": "2021-11-03",
+    "youtubeId": "lbtoO3s6ArU",
+    "categoria": "entrevista",
+    "nota": "Serie documental sobre los fichines. El capítulo 5 es sobre los arcades hechos en Argentina, con el gabinete de Juanito. Se filmó en 2021 y se subió a YouTube en 2026."
   },
   {
     "id": "tn-tecno-377",

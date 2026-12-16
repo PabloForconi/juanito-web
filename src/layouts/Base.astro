@@ -7,10 +7,18 @@ import '@fontsource/chakra-petch/600.css';
 import '@fontsource/chakra-petch/700.css';
 import '@fontsource-variable/nunito';
 import '../styles/global.css';
+// Las fuentes se piden apenas arranca la página (preload) en vez de esperar al CSS: así el texto
+// no aparece primero con la fuente del sistema y después salta. Solo el subset latin (incluye ñ y tildes).
+import fRubik from '@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?url';
+import fNunito from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
+import fRusso from '@fontsource/russo-one/files/russo-one-latin-400-normal.woff2?url';
+import fChakra500 from '@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2?url';
+import fChakra600 from '@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2?url';
+import fChakra700 from '@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2?url';
+const fuentes = [fRubik, fNunito, fRusso, fChakra500, fChakra600, fChakra700];
 import Starfield from '../components/Starfield.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import EasterEgg from '../components/EasterEgg.astro';
 
 interface Props {
   title?: string;
@@ -25,14 +33,18 @@ const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · El archivo`;
 // (public/og.jpg, se arma con tools/make_og.py). Las URLs tienen que ser absolutas.
 const ogImage = new URL(u('/og.jpg'), Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+// La copia de GitHub Pages es solo vista previa: el sitio oficial es juanitoarcade.ar (que no salga en buscadores)
+const vistaPrevia = Astro.site?.hostname.endsWith('github.io') ?? false;
 ---
 
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    {fuentes.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {vistaPrevia && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#05090d" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -66,7 +78,6 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
       <slot />
     </div>
     <Footer />
-    <EasterEgg />
     <script>
       // Aparición de bloques [data-reveal]: IntersectionObserver + transición CSS
       // (liviano, sin librerías). Scroll nativo del navegador, sin smooth scroll.

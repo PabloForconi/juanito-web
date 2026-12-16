@@ -1,0 +1,102 @@
+[
+  {
+    "img": "juego/disfraces/tira-1.jpg",
+    "figuras": [
+      {
+        "nombre": "Rafanito",
+        "de": "Tortugas Ninja",
+        "x": 15.6
+      },
+      {
+        "nombre": "Akunito",
+        "de": "Street Fighter",
+        "x": 36.0
+      },
+      {
+        "nombre": "Dragon Fighter",
+        "de": "Dragon Ball Z",
+        "x": 57.4
+      },
+      {
+        "nombre": "Super Plomero",
+        "de": "Super Mario Bros.",
+        "x": 82.2
+      }
+    ]
+  },
+  {
+    "img": "juego/disfraces/tira-2.jpg",
+    "figuras": [
+      {
+        "nombre": "Pikanito",
+        "de": "Pokémon",
+        "x": 16.1
+      },
+      {
+        "nombre": "He-Manito",
+        "de": "He-Man",
+        "x": 38.4
+      },
+      {
+        "nombre": "Powernito",
+        "de": "Power Rangers",
+        "x": 59.3
+      },
+      {
+        "nombre": "Luzu",
+        "de": "Youtuber",
+        "x": 83.2
+      }
+    ]
+  },
+  {
+    "img": "juego/disfraces/tira-3.jpg",
+    "figuras": [
+      {
+        "nombre": "Johnnyto",
+        "de": "Karate Kid",
+        "x": 18.0
+      },
+      {
+        "nombre": "Meganito",
+        "de": "Mega Man",
+        "x": 40.3
+      },
+      {
+        "nombre": "Cupnito",
+        "de": "Cuphead",
+        "x": 60.3
+      },
+      {
+        "nombre": "Zeldito",
+        "de": "The Legend of Zelda",
+        "x": 84.6
+      }
+    ]
+  },
+  {
+    "img": "juego/disfraces/tira-4.jpg",
+    "figuras": [
+      {
+        "nombre": "Robonito",
+        "de": "RoboCop",
+        "x": 18.9
+      },
+      {
+        "nombre": "Juanic",
+        "de": "Sonic the Hedgehog",
+        "x": 40.5
+      },
+      {
+        "nombre": "Kratito",
+        "de": "God of War",
+        "x": 64.7
+      },
+      {
+        "nombre": "Leilito",
+        "de": "Star Wars",
+        "x": 87.0
+      }
+    ]
+  }
+]

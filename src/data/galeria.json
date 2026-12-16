@@ -18,7 +18,8 @@
     "img": "archivo/galeria/afiche/logo-en-el-cielo.jpg",
     "titulo": "El logo original, en el cielo",
     "categoria": "afiche",
-    "fecha": "2012-05-28"
+    "fecha": "2012-05-28",
+    "oculto": true
   },
   {
     "img": "archivo/galeria/afiche/poster-clasico.jpg",
@@ -30,7 +31,8 @@
     "img": "archivo/galeria/afiche/ascii-codename-juanito.jpg",
     "titulo": "Póster ASCII: el informe alienígena que localiza a Juanito",
     "categoria": "afiche",
-    "fecha": "2012-12-10"
+    "fecha": "2012-12-10",
+    "oculto": true
   },
   {
     "img": "archivo/galeria/afiche/incaa-clonocelulas.jpg",
@@ -69,6 +71,18 @@
     "titulo": "Póster apaisado",
     "categoria": "afiche",
     "serie": "screens"
+  },
+  {
+    "img": "archivo/galeria/afiche/placa-inicio.jpg",
+    "titulo": "Pantalla de inicio",
+    "categoria": "afiche",
+    "descripcion": "Placa de inicio de cuando el juego se llamaba «Juanito vs. las Clonocélulas Mutantes del Espacio Exterior»."
+  },
+  {
+    "img": "archivo/galeria/afiche/poster-from-another-world.jpg",
+    "titulo": "From another world!",
+    "categoria": "afiche",
+    "descripcion": "Afiche estilo película, con créditos y todo."
   },
   {
     "img": "archivo/galeria/afiche/poster-v3.jpg",

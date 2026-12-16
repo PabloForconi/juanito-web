@@ -4,14 +4,14 @@
     "nombre": "Entrenamiento",
     "parodia": "Tutorial",
     "especial": "Inicio",
-    "descripcion": "El único cartucho sano. Aprovechalo para practicar, que lo que viene no tiene arreglo.",
+    "descripcion": "El único cartucho sano «entre comillas». Aprovechalo para practicar, que lo que viene no tiene arreglo.",
     "chip": "fichas/mundos/chip-entrenamiento.png"
   },
   {
     "slug": "tetris",
     "nombre": "Blockits",
     "parodia": "Tetris",
-    "descripcion": "Llueven ladrillos a la sombra del Kremlin. ¡Camarada Juanito al rescate!",
+    "descripcion": "Llueven ladrillos a la sombra del Kremlin.\n¡Camarada Juanito al rescate!",
     "chip": "fichas/mundos/chip-tetris.png",
     "fondo": "juego/mundos/fondo-tetris.jpg",
     "jefeImg": "juego/jefes/tetris-esfera.png",
@@ -48,7 +48,7 @@
     "slug": "snowbros",
     "nombre": "Snow Boys",
     "parodia": "Snow Bros",
-    "descripcion": "Clonocélulas nevadas en una pista de hielo. Mal lugar para andar en pijama.",
+    "descripcion": "Clonocélulas nevadas en una pista de hielo.\nMal lugar para andar en pijama.",
     "chip": "fichas/mundos/chip-snowbros.png",
     "fondo": "juego/mundos/fondo-snowbros.jpg",
     "flip": true
@@ -75,7 +75,7 @@
     "nombre": "Monkey Kong",
     "parodia": "Donkey Kong",
     "jefe": "Trevor",
-    "descripcion": "Barriles, llamas y Trevor, el mono más famoso, infectado y de muy mal humor.",
+    "descripcion": "Barriles, llamas y Trevor, el mono más famoso,\ninfectado y de muy mal humor.",
     "chip": "fichas/mundos/chip-donkeykong.png",
     "fondo": "juego/mundos/fondo-donkeykong.jpg",
     "jefeImg": "juego/jefes/trevor.png"
@@ -84,7 +84,7 @@
     "slug": "jefe-final",
     "nombre": "Jefe final",
     "parodia": "Original",
-    "descripcion": "Tres fases, tres monstruos y un solo chico en pijama.",
+    "descripcion": "Tres fases, tres monstruos\ny un solo chico en pijama.",
     "chip": "fichas/mundos/chip-jefe-final.png",
     "fondo": "juego/jefes/escena-fase-1.jpg",
     "jefeImg": "juego/jefes/final-fase-1.png",

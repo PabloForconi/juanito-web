@@ -43,7 +43,7 @@
   },
   {
     "slug": "tiradora",
-    "nombre": "Clonocélula Tiradora",
+    "nombre": "Clonocélula Escupidora",
     "original": "Clonocell Shooting",
     "descripcion": "Escupe gotas de baba para todos lados. Modales, cero.",
     "img": "juego/clonos/tiradora.png"
@@ -52,19 +52,19 @@
     "slug": "escudo",
     "nombre": "Clonocélula Escudo",
     "original": "Clonocell Shield",
-    "descripcion": "Se abre y se cierra como un bicho bolita. Cerrada, las balas rebotan en su coraza de metal: hay que pegarle justo cuando se abre.",
+    "descripcion": "Se cierra como un bicho bolita. Las balas rebotan en su coraza de metal: hay que pegarle justo cuando se abre.",
     "img": "juego/clonos/escudo.png"
   },
   {
     "slug": "explosiva",
-    "nombre": "Clonocélula Explosiva",
+    "nombre": "Clonocélula Bomba",
     "original": "Clonocell Explode",
-    "descripcion": "Cuando revienta, llueve un confeti de esferitas verdes. Festejá de lejos.",
+    "descripcion": "Cuando revienta, llueve un confeti de esferitas verdes. Por las dudas, festejá de lejos.",
     "img": "juego/clonos/explosiva.png"
   },
   {
     "slug": "babosa",
-    "nombre": "Clonocélula Babosa",
+    "nombre": "Clonocélula Pegajosa",
     "original": "Clonocell Ooze",
     "descripcion": "Va dejando un charco de baba por donde pasa. Pisarlo descalzo y en pijama: pésima idea.",
     "img": "juego/clonos/babosa.png"

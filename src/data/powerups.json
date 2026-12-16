@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "arma-normal",
+    "nombre": "Pistola Arcade",
+    "tipo": "Arma",
+    "descripcion": "La pistola de todos los días.\nNo será mucho, pero es lo que hay.",
+    "img": "juego/powerups/arma-normal.png"
+  },
+  {
+    "slug": "arma-doble",
+    "nombre": "Ametralladora Mayhem",
+    "tipo": "Arma",
+    "descripcion": "Dos balas por tiro y la única que te deja disparar mientras corrés.\nPara gente con apuro.",
+    "img": "juego/powerups/arma-doble.png"
+  },
+  {
+    "slug": "arma-multiple",
+    "nombre": "Disparo múltiple",
+    "tipo": "Arma",
+    "descripcion": "Tres balas en abanico.\nPara cuando apuntar es mucho pedir.",
+    "img": "juego/powerups/arma-multiple.png"
+  },
+  {
+    "slug": "arma-laser",
+    "nombre": "Disparo láser",
+    "tipo": "Arma",
+    "descripcion": "Un rayo que se queda un rato prendido y destruye todo lo que lo toca.\nVos disparás; ellas se lo llevan puesto.",
+    "img": "juego/powerups/arma-laser.png"
+  },
+  {
+    "slug": "arma-fuego",
+    "nombre": "Disparo de fuego",
+    "tipo": "Arma",
+    "descripcion": "Llega menos lejos, pero quema a las clonocélulas para que no se dividan.\nDe cada una no quedan dos: no queda nada.",
+    "img": "juego/powerups/arma-fuego.png"
+  },
+  {
+    "slug": "arma-parabolica",
+    "nombre": "Disparo parabólico",
+    "tipo": "Arma",
+    "descripcion": "Las balas salen en curva.\nAl final, lo de la parábola en matemática servía para algo.",
+    "img": "juego/powerups/arma-parabolica.png"
+  },
+  {
+    "slug": "escudo",
+    "nombre": "Escudo",
+    "tipo": "Power-up",
+    "descripcion": "Un campo de fuerza que aguanta un golpe. Uno.\nDespués, volvés a ser un chico en pijama.",
+    "img": "juego/powerups/escudo.png"
+  },
+  {
+    "slug": "congelar",
+    "nombre": "Congelamiento",
+    "tipo": "Power-up",
+    "descripcion": "Todas las clonocélulas quedan duras por unos segundos.\nAprovechá, que se descongelan de mal humor.",
+    "img": "juego/powerups/congelar.png"
+  },
+  {
+    "slug": "bomba",
+    "nombre": "Bomba",
+    "tipo": "Power-up",
+    "descripcion": "Destruye todas las clonocélulas de la pantalla.\nCero puntería, cien por ciento efectiva.",
+    "img": "juego/powerups/bomba.png"
+  },
+  {
+    "slug": "invulnerabilidad",
+    "nombre": "Invulnerabilidad",
+    "tipo": "Power-up",
+    "descripcion": "Por unos segundos nada te lastima y destruís todo lo que tocás.\nPor una vez, chocarlas es buena idea.",
+    "img": "juego/powerups/invulnerabilidad.png"
+  },
+  {
+    "slug": "vida",
+    "nombre": "Energía",
+    "tipo": "Power-up",
+    "descripcion": "Una vida más.\nCon lo que se viene, no es un lujo.",
+    "img": "juego/powerups/vida.png"
+  }
+]

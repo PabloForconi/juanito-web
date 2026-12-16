@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
+from scipy import ndimage
 from psd_tools import PSDImage
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -427,13 +428,78 @@ CLONOS = {
 }
 
 
+# Lo que tira cada clonocélula va en archivos aparte, para animarlo en el bestiario
+# (clonos/partes/). Los nombres siguen el orden de izquierda a derecha en la hoja;
+# None = no se usa (los trazos de movimiento de la madre).
+CLONOS_PARTES = {
+    "madre": [None, None, "madre-cria"],
+    "tiradora": ["tiradora-izq", "tiradora-medio", "tiradora-der"],
+    "explosiva": [f"explosiva-{i}" for i in range(1, 9)],
+    "babosa": ["babosa-charco", "babosa-moco"],
+}
+
+
+def _piezas(img: Image.Image) -> list[Image.Image]:
+    """Separa las piezas sueltas de un dibujo transparente: primero la más grande
+    (el cuerpo) y después el resto, de izquierda a derecha."""
+    px = np.asarray(img)
+    zonas, n = ndimage.label(ndimage.binary_dilation(px[:, :, 3] > 12, iterations=3))
+    piezas = []
+    for i in range(1, n + 1):
+        sola = px.copy()
+        sola[zonas != i] = 0
+        pieza = Image.fromarray(sola)
+        x0, y0, x1, y1 = pieza.getbbox()
+        piezas.append((int((zonas == i).sum()), x0, pieza.crop((x0, y0, x1, y1))))
+    piezas.sort(key=lambda p: -p[0])
+    return [piezas[0][2]] + [p[2] for p in sorted(piezas[1:], key=lambda p: p[1])]
+
+
 def export_juego_clonos() -> None:
-    """Bestiario: las 10 clonocélulas de segunda generación, recortadas (~400 px)."""
+    """Bestiario: las 10 clonocélulas de segunda generación, en el tamaño de la hoja."""
     path = Y2017 / "Bocetos" / "Clono_Nuevas_v1.png"
     print(f"juego-clonos: {path}")
     sheet = Image.open(path).convert("RGBA")
     for slug, box in CLONOS.items():
-        _save_png(sheet.crop(box), f"clonos/{slug}.png", 400)
+        img = sheet.crop(box)
+        if slug in CLONOS_PARTES:
+            img, *partes = _piezas(img)
+            nombres = CLONOS_PARTES[slug]
+            assert len(partes) == len(nombres), f"{slug}: {len(partes)} piezas"
+            for nombre, parte in zip(nombres, partes):
+                if nombre:
+                    _save_png(parte, f"clonos/partes/{nombre}.png", None)
+        _save_png(img, f"clonos/{slug}.png", None)
+
+
+# Lámina de concept art con Juanito disfrazado (Artbook/Material/disfraces_juanito.jpeg,
+# 4 filas de 4 sobre fondo gris liso). Sale en 4 tiras iguales, con su fondo gris.
+# Las sombras de los pies quedan a la misma altura en las 4 (TIRA_PISO px del borde de abajo).
+TIRA_AIRE, TIRA_PISO = 20, 24
+
+
+def export_juego_disfraces() -> None:
+    """Las 4 filas de la lámina en tiras del mismo alto, apoyadas en la sombra de los pies
+    (juego/disfraces/tira-N.jpg). Se copia solo la franja de cada fila; el resto es gris. Imprime el centro de cada figura en % del ancho,
+    que es lo que va en src/data/disfraces.json para ubicar los nombres."""
+    path = SRC / "Artbook" / "Material" / "disfraces_juanito.jpeg"
+    print(f"juego-disfraces: {path}")
+    img = Image.open(path).convert("RGB")
+    px = np.asarray(img).astype(int)
+    fondo = tuple(int(v) for v in np.median(px[:20, :20].reshape(-1, 3), axis=0))
+    figura = np.abs(px - fondo).max(axis=2) > 14
+    zonas, _ = ndimage.label(figura, np.ones((3, 3)))
+    objs = [o for i, o in enumerate(ndimage.find_objects(zonas), 1) if (zonas[o] == i).sum() > 5000]
+    assert len(objs) == 16, f"la lámina cambió: {len(objs)} figuras"
+    objs.sort(key=lambda o: o[0].start + o[0].stop)
+    filas = [sorted(objs[n * 4:n * 4 + 4], key=lambda o: o[1].start) for n in range(4)]
+    franjas = [(min(o[0].start for o in f), max(o[0].stop for o in f)) for f in filas]
+    alto = max(y1 - y0 for y0, y1 in franjas) + TIRA_AIRE + TIRA_PISO
+    for n, (fila, (y0, y1)) in enumerate(zip(filas, franjas)):
+        tira = Image.new("RGB", (img.width, alto), fondo)
+        tira.paste(img.crop((0, y0, img.width, y1)), (0, alto - TIRA_PISO - (y1 - y0)))
+        _save_jpg(tira, f"disfraces/tira-{n + 1}.jpg", None, 90)
+        print("     centros %:", [round((o[1].start + o[1].stop) / 2 / img.width * 100, 1) for o in fila])
 
 
 # slug: archivo en 2017/Power Ups/HD (íconos pintados de 2014) o en Artbook/Material.
@@ -452,14 +518,49 @@ POWERUPS = {
 }
 
 
+# Tamaño del mango de cada arma en su original (media entre ancho y largo, en px). Las armas
+# se escalan para que el mango mida lo mismo en todas, como hacía el equipo en el juego.
+MANGO = {
+    "arma-normal": 322,
+    "arma-doble": 313,
+    "arma-multiple": 298,
+    "arma-laser": 340,
+    "arma-fuego": 302,
+    "arma-parabolica": 111,
+}
+MANGO_FINAL = 173  # px del mango en el lienzo del carrusel
+
+
+def _centrado(img: Image.Image, k: float | None = None, lienzo=(880, 600), caja=(620, 520)) -> Image.Image:
+    """Centra la pieza en un lienzo igual para todas. Sin k, se ajusta a la caja."""
+    img = img.convert("RGBA")
+    img = img.crop(img.getchannel("A").point(lambda a: 255 if a > 12 else 0).getbbox())
+    k = k or min(caja[0] / img.width, caja[1] / img.height)
+    img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    # se centra lo sólido; el resplandor puede sobresalir
+    x0, y0, x1, y1 = img.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox()
+    out = Image.new("RGBA", lienzo, (0, 0, 0, 0))
+    out.paste(img, ((lienzo[0] - x0 - x1) // 2, (lienzo[1] - y0 - y1) // 2))
+    # si el resplandor llega al borde, se desvanece en vez de cortarse
+    borde = 60
+    rampa = Image.new("L", lienzo, 255)
+    for x in range(borde):
+        v = round(255 * x / borde)
+        rampa.paste(v, (x, 0, x + 1, lienzo[1]))
+        rampa.paste(v, (lienzo[0] - 1 - x, 0, lienzo[0] - x, lienzo[1]))
+    out.putalpha(ImageChops.multiply(out.getchannel("A"), rampa))
+    return out
+
+
 def export_juego_items() -> None:
-    """Íconos de power-ups y armas (256 px) e ítems sueltos."""
+    """Power-ups y armas del carrusel de /el-juego/ (todos en un lienzo de 880×600) e ítems sueltos."""
     print("juego-items")
     for slug, name in POWERUPS.items():
         path = Y2017 / "Power Ups" / "HD" / name
         if not path.exists():
             path = MATERIAL / name
-        _save_png(Image.open(path), f"powerups/{slug}.png", 256)
+        k = MANGO_FINAL / MANGO[slug] if slug in MANGO else None
+        _save_png(_centrado(Image.open(path), k), f"powerups/{slug}.png", None, crop=False)
     # Ítem post-lanzamiento (2018). Las esferas tipo Dragon Ball quedan afuera (IP ajena).
     _save_png(Image.open(Y2017 / "Items" / "trebol.png"), "items/trebol.png", 256)
 
@@ -473,6 +574,7 @@ GROUPS = {
     "juego-personajes": export_juego_personajes,
     "juego-clonos": export_juego_clonos,
     "juego-items": export_juego_items,
+    "juego-disfraces": export_juego_disfraces,
 }
 
 

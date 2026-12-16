@@ -24,13 +24,13 @@ npm run assets              # vuelve a exportar todos los assets desde E:
 npm run assets -- hero      # solo un grupo (hero, logo)
 ```
 
-- Para `npm run assets` hace falta el venv de Python en `tools/.venv`, con psd-tools[composite], pillow y pymupdf.
+- Para `npm run assets` hace falta el venv de Python en `tools/.venv`, con psd-tools[composite], pillow, pymupdf y scipy.
 - ffmpeg portable está en `tools/ffmpeg/bin/`.
 - La imagen para compartir el sitio (`public/og.jpg`, una sola para todo el sitio) se arma con `tools/.venv/Scripts/python.exe tools/make_og.py`, a partir de la key art y el logo ya exportados.
 - `tools/.venv` y `tools/ffmpeg` no se versionan. Si faltan, se recrean con:
 
 ```
-python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd-tools[composite]" pillow pymupdf
+python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd-tools[composite]" pillow pymupdf scipy
 ```
 
 ## Arquitectura
@@ -75,11 +75,12 @@ python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd
   - `Gallery.astro`: grilla con lightbox. Necesita un `<Lightbox />` por página.
   - `YouTube.astro`: embed liviano con youtube-nocookie. Sin id, muestra "Próximamente".
   - `Marquee.astro`: citas.
+  - `Carrusel.astro`: selector con nombre y descripción. Lo usan los mundos y, con `chico`, los power-ups (`src/data/powerups.json`). Las imágenes de un mismo carrusel comparten el tamaño de lienzo.
 - **Exportadores:**
   - `tools/export_assets.py` exporta el arte del juego a `src/assets/juego/`, el hero y los personajes.
   - `tools/export_archivo.py` exporta fan art, eventos, galería y piratería a `src/assets/archivo/`, y los audios de radio a `public/media/radio/`.
 - **Fondo:** `src/components/Starfield.astro` combina auroras CSS quietas con un canvas de estrellas que se redibuja solo al scrollear. Se montó en `Base.astro`.
-- **Rendimiento (pedido del dueño):** no usar `backdrop-filter` en tarjetas ni en elementos repetidos (solo en la barra del menú) y no agregar animaciones continuas de fondo. El hero de la home es la única zona con animación constante.
+- **Rendimiento (pedido del dueño):** no usar `backdrop-filter` en tarjetas ni en elementos repetidos (solo en la barra del menú) y no agregar animaciones continuas de fondo. El hero de la home es la única zona con animación constante; la excepción, pedida por el dueño, es la flotación sutil de los cartuchos en el carrusel de mundos (solo `translate`, sin repintar).
 - **Movimiento reducido:** todo el movimiento se apaga con `prefers-reduced-motion`.
 
 ## Repo
@@ -89,8 +90,21 @@ python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd
   - Cada push a `main` dispara `.github/workflows/deploy.yml`, que compila con `SITE_URL` y `BASE_PATH=/juanito-web`.
   - Los links internos siempre van con `u('/ruta/')` de `src/lib/url.ts`, para que respeten el base path. En local el base es `/`.
   - Para probar el build con el base path en Git Bash: `MSYS_NO_PATHCONV=1 SITE_URL=https://pabloforconi.github.io BASE_PATH=/juanito-web npm run build`.
+## Sitio en vivo
+
+- https://juanitoarcade.ar es un dominio adicional en el hosting GreenGeeks de Game Ever, agregado el 16/12/2026, en la carpeta `~/public_html/juanitoarcade.ar`.
+  - El dominio está registrado en NIC.ar y delegado a ns1/ns2.greengeeks.net.
+- `npm run deploy` (`scripts/deploy.sh`): compila para el dominio, arma el `.htaccess`, reemplaza solo esa carpeta y revisa las páginas.
+  - Mientras no haya certificado, sale por http; con certificado, fuerza https.
+  - Nada más del hosting se toca: el resto de `public_html` es de gameeverstudio.com, de sus juegos y de livobaires.com.
+  - El acceso es con la llave `~/.ssh/gameever_greengeeks`, nunca con contraseña.
+- GitHub Pages queda como vista previa, con `noindex`.
+- "Publicá" = subir la versión + commit + push + `npm run deploy`.
+
 - `docs/` **no se versiona**: está en `.gitignore` y queda solo en la PC, porque es documentación interna y el repo es público.
 
 ## Pendiente
 
 - Hosting y dominio.
+- Easter egg (código Konami o 5 toques a Gluk en la home: Juanito cruza la pantalla y les dispara a las clonocélulas): sacado de la web por ahora. El componente sigue en `src/components/EasterEgg.astro`, con las instrucciones para volver a activarlo.
+- Merch en la galería: está oculto hasta que suma más material. Se vuelve a mostrar descomentando su línea en `cats` de `src/pages/galeria.astro`.

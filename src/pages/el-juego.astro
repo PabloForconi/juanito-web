@@ -2,26 +2,64 @@
 import { negrita } from '../lib/negrita';
 import { u } from '../lib/url';
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Lightbox from '../components/Lightbox.astro';
-import WorldCarousel from '../components/WorldCarousel.astro';
+import Carrusel from '../components/Carrusel.astro';
 import { asset, maybeAsset } from '../lib/assets';
 import mundosData from '../data/mundos.json';
 import personajesData from '../data/personajes.json';
 import enemigosData from '../data/enemigos.json';
-import type { Mundo, Personaje, Enemigo } from '../data/types';
+import powerupsData from '../data/powerups.json';
+import type { Mundo, Personaje, Enemigo, PowerUp } from '../data/types';
 
-const mundos = mundosData as Mundo[];
+// Numeración solo para los mundos "normales"; el entrenamiento y el jefe final
+// muestran su etiqueta (campo `especial`) en lugar de "Mundo N".
+const dosCifras = (n: number) => String(n).padStart(2, '0');
+const listaMundos = mundosData as Mundo[];
+const numerados = listaMundos.filter((m) => !m.especial);
+const mundos = listaMundos.map((m) => ({
+  nombre: m.nombre,
+  descripcion: m.descripcion,
+  img: m.chip,
+  flip: m.flip,
+  etiqueta: m.especial ?? `Mundo ${dosCifras(numerados.indexOf(m) + 1)}`,
+  de: m.especial ? undefined : dosCifras(numerados.length),
+}));
+const powerups = (powerupsData as PowerUp[]).map((p) => ({ nombre: p.nombre, descripcion: p.descripcion, img: p.img, etiqueta: p.tipo }));
 const personajes = (personajesData as Personaje[]).filter((p) => !p.oculto);
 // Las fichas de Juanito y Gluk se muestran a la MISMA escala: cada imagen ocupa
 // un % del ancho proporcional a su ancho real respecto de la más ancha.
 const fichaRef = Math.max(...personajes.map((p) => (p.img.startsWith('fichas/') ? (maybeAsset(p.img)?.width ?? 0) : 0)));
 const enemigos = enemigosData as Enemigo[];
-
-const itemFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/juego/{items,powerups}/*.png', { eager: true });
-const items = Object.entries(itemFiles).map(([k, v]) => ({ name: k.split('/').pop()!.replace('.png', ''), img: v.default }));
+// Alto en px de cada clonocélula en el bestiario. La grande mide como el cuerpo de la general
+// (sin la gorra) y de ahí bajan la mediana y la chica; tiradora, explosiva y babosa, como el
+// cuerpo de la soldado.
+const ALTO: Record<string, number> = {
+  grande: 96, mediana: 74, chica: 50, general: 120, soldado: 120,
+  madre: 118, tiradora: 86, escudo: 96, explosiva: 86, babosa: 88,
+};
+// Lo que tira cada una al animarse: [archivo en clonos/partes/, hacia dónde va en x, en y]
+// (la explosiva usa direcciones; las demás, px). Van en el orden en que salen.
+const PARTES: Record<string, [string, number, number][]> = {
+  madre: [['madre-cria', -88, 0], ['madre-cria', 88, 0], ['madre-cria', -70, 0], ['madre-cria', 70, 0]],
+  tiradora: [['tiradora-izq', -82, 36], ['tiradora-medio', 0, 68], ['tiradora-der', 82, 36]],
+  explosiva: [
+    ['explosiva-1', -0.98, 0.17], ['explosiva-2', -0.79, -0.62], ['explosiva-3', -0.65, 0.76], ['explosiva-4', 0, -1],
+    ['explosiva-5', 0, 1], ['explosiva-6', 0.63, 0.77], ['explosiva-7', 0.82, -0.57], ['explosiva-8', 0.98, 0.16],
+  ],
+  babosa: [['babosa-moco', 0, 0], ['babosa-charco', 0, 0]],
+};
+const clonos = enemigos.map((e) => {
+  const img = maybeAsset(e.img);
+  const alto = ALTO[e.slug];
+  const k = img ? alto / img.height : 1; // las partes salen de la misma hoja: misma escala que el cuerpo
+  const partes = (PARTES[e.slug] ?? []).map(([n, x, y], i) => {
+    const src = asset(`juego/clonos/partes/${n}.png`);
+    return { n, src, estilo: `--x:${x};--y:${y};--i:${i}`, ancho: Math.round(src.width * k) };
+  });
+  return { ...e, img, ancho: img ? Math.round(img.width * k) : 0, partes };
+});
 
 const datos = [
   ['+80', 'niveles'],
@@ -134,7 +172,7 @@ const datos = [
         </p>
       </div>
       <div class="mundos" data-reveal>
-        <WorldCarousel mundos={mundos} />
+        <Carrusel items={mundos} nombre="Mundos" />
       </div>
     </div>
   </section>
@@ -145,17 +183,22 @@ const datos = [
       <div data-reveal>
         <p class="eyebrow">Bestiario</p>
         <h2 class="h2">Las <span class="hl">clonocélulas</span></h2>
-        <p class="lead">Ninguna fue herida durante la producción de este sitio.</p>
+        <p class="lead">Ninguna fue herida durante la producción de este sitio.<br />Estos diseños no son los finales, pero no importa.</p>
       </div>
       <ul class="bestiario">
         {
-          enemigos.map((e) => {
-            const img = maybeAsset(e.img);
+          clonos.map((e) => {
             return (
               <li class={`clono clono--${e.slug}`} data-reveal tabindex="0">
-                <div class="clono__img">{img && <Image src={img} alt={e.nombre} widths={[200, 360]} sizes="140px" />}</div>
+                <div class="clono__img">
+                  {e.partes.map((p) => (
+                    <span class={`clono__parte parte--${p.n}`} style={p.estilo} aria-hidden="true">
+                      <Image src={p.src} alt="" width={Math.min(p.src.width, p.ancho * 2)} style={`width:${p.ancho}px`} />
+                    </span>
+                  ))}
+                  {e.img && <Image class="clono__cuerpo" src={e.img} alt={e.nombre} width={Math.min(e.img.width, e.ancho * 2)} style={`width:${e.ancho}px`} />}
+                </div>
                 <h3 class="h3">{e.nombre}</h3>
-                {e.original && <p class="clono__orig">{e.original}</p>}
                 <p class="clono__desc">{e.descripcion}</p>
               </li>
             );
@@ -165,9 +208,23 @@ const datos = [
     </div>
   </section>
 
-  <!-- Modos e items -->
+  <!-- Armas y power-ups -->
+  <section class="section" id="powerups">
+    <div class="container">
+      <div data-reveal>
+        <p class="eyebrow">Armas y power-ups</p>
+        <h2 class="h2">Once maneras <span class="hl">de desinfectar</span></h2>
+        <p class="lead">Caen de las clonocélulas y duran poco. Juanito los agarra primero y pregunta después.</p>
+      </div>
+      <div class="mundos" data-reveal>
+        <Carrusel items={powerups} nombre="Armas y power-ups" chico />
+      </div>
+    </div>
+  </section>
+
+  <!-- Modos -->
   <section class="section" id="modos">
-    <div class="container modos">
+    <div class="container">
       <div data-reveal>
         <p class="eyebrow">Modos y detalles</p>
         <h2 class="h2">Para jugar <span class="hl">de a uno o de a dos</span></h2>
@@ -180,17 +237,6 @@ const datos = [
           <li><b>Ítems argentinos:</b> alfajores, choripanes y empanadas dan puntos. Milanesas no hay, y hubo reclamos.</li>
         </ul>
       </div>
-      {
-        items.length > 0 && (
-          <ul class="items" data-reveal>
-            {items.map((it) => (
-              <li>
-                <Image src={it.img} alt={it.name.replace(/[-_]/g, ' ')} widths={[96, 160]} sizes="64px" />
-              </li>
-            ))}
-          </ul>
-        )
-      }
     </div>
   </section>
 
@@ -330,7 +376,8 @@ const datos = [
     gap: 1rem;
   }
   .clono {
-    padding: 1.1rem;
+    padding: 1.1rem 0.9rem;
+    container-type: inline-size;
     text-align: center;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -338,102 +385,196 @@ const datos = [
     outline: none;
   }
   .clono__img {
-    height: 130px;
+    height: 150px;
     display: grid;
     place-items: center;
+    isolation: isolate;
+    /* golpe seco: llega enseguida a cada pose y frena ahí */
+    --seco: cubic-bezier(0.15, 0.85, 0.3, 1);
+  }
+  .clono__img > * {
+    grid-area: 1 / 1;
+  }
+  /* las de la primera fila se apoyan todas en el mismo piso que la General y la Soldado */
+  .clono--grande .clono__img,
+  .clono--mediana .clono__img,
+  .clono--chica .clono__img,
+  .clono--general .clono__img,
+  .clono--soldado .clono__img {
+    place-items: end center;
+    padding-bottom: 15px;
   }
   .clono__img img {
-    max-height: 120px;
-    width: auto;
+    display: block;
+    max-width: none;
+    height: auto;
+  }
+  .clono__cuerpo {
+    transform-origin: 50% 85%;
     transition: scale 0.3s, rotate 0.3s, filter 0.3s;
   }
-  .clono:hover .clono__img img,
-  .clono:focus .clono__img img {
-    animation: wobble 0.9s ease-in-out infinite;
-    filter: drop-shadow(0 0 16px rgb(44 224 108 / 0.7));
+  /* bolitas, gotas y moco: en reposo no se ven; salen de atrás del cuerpo */
+  .clono__parte {
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
   }
-  .clono--explosiva:hover .clono__img img,
-  .clono--explosiva:focus .clono__img img {
-    animation: boom 0.7s ease-out infinite;
+  .clono:hover .clono__cuerpo,
+  .clono:focus .clono__cuerpo {
+    /* se aplasta y ensancha, se estira y afina, mientras se hamaca de lado a lado */
+    animation: gomoso var(--ritmo, 0.8s) infinite, hamaca calc(var(--ritmo, 0.8s) * 2) infinite;
   }
-  .clono--babosa:hover .clono__img img,
-  .clono--babosa:focus .clono__img img {
-    animation: drip 1.2s ease-in-out infinite;
+  @keyframes gomoso {
+    0% { scale: 1 1; animation-timing-function: ease-out; }
+    25% { scale: 1.14 0.86; animation-timing-function: ease-in-out; }
+    75% { scale: 0.88 1.12; animation-timing-function: ease-in; }
+    100% { scale: 1 1; }
   }
-  .clono--madre:hover .clono__img img,
-  .clono--madre:focus .clono__img img {
-    animation: pulse 1s ease-in-out infinite;
+  @keyframes hamaca {
+    0% { rotate: 0deg; animation-timing-function: ease-out; }
+    25% { rotate: -7deg; animation-timing-function: ease-in-out; }
+    75% { rotate: 7deg; animation-timing-function: ease-in; }
+    100% { rotate: 0deg; }
   }
-  @keyframes wobble {
-    0%, 100% { rotate: 0deg; scale: 1; }
-    25% { rotate: -8deg; scale: 1.08 0.94; }
-    75% { rotate: 8deg; scale: 0.94 1.08; }
+
+  /* madre: larga crías para un lado y para el otro, que caen en arco */
+  .clono--madre {
+    --ritmo: 1s;
+  }
+  .clono--madre:hover .clono__parte,
+  .clono--madre:focus .clono__parte {
+    animation: cria-x 2s calc(var(--i) * 0.5s) ease-out infinite;
+  }
+  .clono--madre:hover .clono__parte img,
+  .clono--madre:focus .clono__parte img {
+    animation: cria-y 2s calc(var(--i) * 0.5s) infinite;
+  }
+  @keyframes cria-x {
+    0% { translate: 0 0; opacity: 1; }
+    75% { opacity: 1; }
+    100% { translate: calc(var(--x) * 1px) 0; opacity: 0; }
+  }
+  @keyframes cria-y {
+    0% { translate: 0 0; animation-timing-function: ease-out; }
+    35% { translate: 0 -62px; animation-timing-function: ease-in; }
+    100% { translate: 0 60px; }
+  }
+
+  /* tiradora: gira pareja, sin deformarse, y tira ráfagas de tres (izquierda, medio y derecha) */
+  .clono--tiradora:hover .clono__cuerpo,
+  .clono--tiradora:focus .clono__cuerpo {
+    transform-origin: 50% 50%;
+    animation: giro 2.4s linear infinite;
+  }
+  .clono--tiradora:hover .clono__parte,
+  .clono--tiradora:focus .clono__parte {
+    animation: escupe 1.2s calc(var(--i) * 0.14s) cubic-bezier(0.2, 0.6, 0.5, 1) infinite;
+  }
+  @keyframes giro {
+    to { rotate: -360deg; }
+  }
+  @keyframes escupe {
+    0% { translate: 0 0; scale: 0.6; opacity: 1; }
+    34% { opacity: 1; }
+    46%, 100% { translate: calc(var(--x) * 1px) calc(var(--y) * 1px); scale: 1; opacity: 0; }
+  }
+
+  /* escudo: una vuelta entera sobre su eje y vuelve */
+  .clono--escudo:hover .clono__cuerpo,
+  .clono--escudo:focus .clono__cuerpo {
+    transform-origin: 50% 50%;
+    animation: vuelta 2.6s ease-in-out infinite;
+  }
+  @keyframes vuelta {
+    0%, 100% { rotate: 0deg; }
+    45%, 55% { rotate: 360deg; }
+  }
+
+  /* explosiva: revienta y salen todas las esferitas a la vez */
+  .clono--explosiva:hover .clono__cuerpo,
+  .clono--explosiva:focus .clono__cuerpo {
+    transform-origin: 50% 50%;
+    animation: boom 1.6s var(--seco) infinite;
+  }
+  .clono--explosiva:hover .clono__parte,
+  .clono--explosiva:focus .clono__parte {
+    animation: esquirla 1.6s infinite;
   }
   @keyframes boom {
-    0% { scale: 1; filter: drop-shadow(0 0 0 #d0ec12); }
-    60% { scale: 1.3; filter: drop-shadow(0 0 30px #d0ec12) brightness(1.5); }
-    100% { scale: 1; }
+    0%, 56%, 100% { scale: 1; filter: none; }
+    14% { scale: 0.82; filter: none; }
+    28% { scale: 1.36; filter: brightness(1.6); }
+    42% { scale: 0.92; filter: brightness(1.1); }
   }
-  @keyframes drip {
-    0%, 100% { scale: 1 1; translate: 0 0; }
-    50% { scale: 0.92 1.12; translate: 0 6px; }
+  @keyframes esquirla {
+    0%, 17% { translate: 0 0; opacity: 0; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+    18% { opacity: 1; }
+    62% { opacity: 1; }
+    82%, 100% { translate: calc(var(--x) * 80px) calc(var(--y) * 80px); opacity: 0; }
   }
-  @keyframes pulse {
-    50% { scale: 1.15; }
+
+  /* babosa: salta, suelta el moco y le queda el charco abajo */
+  .clono--babosa:hover .clono__cuerpo,
+  .clono--babosa:focus .clono__cuerpo {
+    transform-origin: 50% 100%;
+    animation: salto 1s infinite;
+  }
+  .clono--babosa:hover .parte--babosa-moco,
+  .clono--babosa:focus .parte--babosa-moco {
+    animation: moco 1s infinite;
+  }
+  .clono--babosa:hover .parte--babosa-charco,
+  .clono--babosa:focus .parte--babosa-charco {
+    animation: charco 1s infinite;
+  }
+  .parte--babosa-charco {
+    margin-top: 92px; /* a los pies */
+  }
+  @keyframes salto {
+    0% { translate: 0 0; scale: 1 1; animation-timing-function: ease-out; }
+    14% { translate: 0 0; scale: 1.26 0.7; animation-timing-function: cubic-bezier(0.1, 0.9, 0.4, 1); }
+    44% { translate: 0 -46px; scale: 0.84 1.18; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+    70% { translate: 0 0; scale: 0.86 1.16; animation-timing-function: ease-out; }
+    79% { translate: 0 0; scale: 1.26 0.74; animation-timing-function: ease-out; }
+    90% { translate: 0 0; scale: 0.94 1.07; }
+    100% { translate: 0 0; scale: 1 1; }
+  }
+  @keyframes moco {
+    0%, 24% { translate: 0 0; scale: 1 0.5; opacity: 0; }
+    26% { opacity: 1; animation-timing-function: ease-in; }
+    56% { translate: 0 26px; scale: 1 1; opacity: 1; }
+    58%, 100% { translate: 0 30px; scale: 1.3 0.3; opacity: 0; }
+  }
+  @keyframes charco {
+    0%, 55% { scale: 0.2 0.6; opacity: 0; }
+    62% { scale: 1.2 0.8; opacity: 1; }
+    70%, 88% { scale: 1.1 1; opacity: 1; }
+    100% { scale: 1.1 1; opacity: 0; }
   }
   .clono h3 {
     margin-top: 0.6rem;
-    font-size: 1.05rem;
-  }
-  .clono__orig {
-    margin: 0.2rem 0 0;
-    font-family: var(--font-ui);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-dim);
+    /* todos los nombres en una línea: la letra se achica si la tarjeta es angosta
+       (8cqi deja entrar "Clonocélula Escupidora", el más largo) */
+    font-size: min(1.05rem, 8cqi);
+    white-space: nowrap;
   }
   .clono__desc {
     margin: 0.5rem 0 0;
+    text-wrap: balance;
     font-size: 0.92rem;
     color: var(--ink-dim);
   }
 
-  .modos {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 2rem;
-    align-items: center;
-  }
   .modos__list {
     margin: 1.5rem 0 0;
     padding-left: 1.2rem;
     display: grid;
-    gap: 0.6rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 3.5rem;
   }
   .modos__list li::marker {
     content: '▸ ';
     color: var(--green-neon);
-  }
-  .items {
-    list-style: none;
-    margin: 0;
-    padding: 1.2rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-    gap: 0.8rem;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius);
-  }
-  .items img {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-    transition: scale 0.2s, rotate 0.2s;
-  }
-  .items img:hover {
-    scale: 1.3;
-    rotate: 10deg;
   }
   .cta-row {
     display: flex;
@@ -444,7 +585,7 @@ const datos = [
 
   @media (max-width: 800px) {
     .premisa,
-    .modos,
+    .modos__list,
     .pj {
       grid-template-columns: 1fr;
     }
@@ -457,7 +598,7 @@ const datos = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .clono .clono__img img {
+    .clono .clono__img * {
       animation: none !important;
     }
   }

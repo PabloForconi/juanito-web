@@ -17,7 +17,7 @@ import type { Cita } from '../data/types';
 import type { Nota, Radio, Video, PostTaringa } from '../data/types';
 
 // Las notas con el link caído no se muestran.
-const notas = (prensaData as Nota[]).filter((n) => !n.caida).sort(byFecha);
+const notas = (prensaData as Nota[]).filter((n) => !n.caida && !n.oculto).sort(byFecha);
 const destacadas = notas.filter((n) => n.destacada);
 const resto = notas.filter((n) => !n.destacada);
 const radios = (radioData as Radio[]).slice().sort(byFecha);
@@ -60,12 +60,12 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
                 <div class="nota-d__body">
                   <p class="nota-d__medio">
                     {l ? <Image src={l.img} alt={n.medio} height={l.h * 2} style={`height:${l.h}px`} /> : n.medio}
+                    {n.puntaje && <span class="chip chip--lime nota-d__puntaje">{n.puntaje}</span>}
                   </p>
                   <h3 class="h3">{n.titulo}</h3>
                   <p class="muted">{n.resumen}</p>
                   <p class="nota-d__meta">
                     <span class="chip">{tipo[n.tipo]}</span>
-                    {n.puntaje && <span class="chip chip--lime">{n.puntaje}</span>}
                     <time datetime={n.fecha}>{fecha(n.fecha)}</time>
                   </p>
                 </div>
@@ -154,16 +154,20 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
       </div>
       <ul class="vids">
         {
-          tele.map((v) => (
-            <li data-reveal>
-              <YouTube id={v.youtubeId} title={v.titulo} />
+          tele.map((v, i) => {
+            // si queda uno solo en la última fila (en PC hay 2 columnas), ocupa las dos
+            const ancho = i === tele.length - 1 && tele.length % 2 === 1;
+            return (
+            <li class:list={[ancho && 'vids__ancho']} data-reveal>
+              <YouTube id={v.youtubeId} title={v.titulo} hd={ancho} />
               <p class="vids__t">{v.titulo}</p>
               <p class="vids__m">
                 {v.canal}
                 {v.fecha && <> · {fecha(v.fecha)}</>}
               </p>
             </li>
-          ))
+            );
+          })
         }
       </ul>
     </div>
@@ -266,17 +270,20 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
     border-bottom: 1px solid var(--line);
   }
   .nota-d__body {
+    flex: 1;
     padding: 1.2rem 1.3rem 1.3rem;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 0.5rem;
-    align-content: start;
   }
   .nota-d p {
     margin: 0;
   }
+  /* logo del medio a la izquierda y, si tiene, el puntaje en la otra punta */
   .nota-d__medio {
     display: flex;
     align-items: center;
+    gap: 0.6rem;
     min-height: 40px;
     font-family: var(--font-ui);
     font-weight: 600;
@@ -292,13 +299,19 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
     display: block;
   }
 
+  /* etiqueta y fecha a la izquierda, puntaje en la otra punta; siempre al pie de la tarjeta */
   .nota-d__meta {
+    margin-top: auto !important;
+    padding-top: 0.35rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.4rem 0.6rem;
     align-items: center;
     font-family: var(--font-ui);
     color: var(--ink-dim);
+  }
+  .nota-d__puntaje {
+    margin-left: auto;
   }
   .sub {
     margin: 3rem 0 1rem;
@@ -397,6 +410,11 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
     gap: 1.2rem;
+  }
+  @media (min-width: 960px) {
+    .vids__ancho {
+      grid-column: 1 / -1;
+    }
   }
   .vids__t {
     margin: 0.6rem 0 0;
