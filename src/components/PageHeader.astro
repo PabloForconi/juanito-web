@@ -26,6 +26,13 @@ const { eyebrow, title, lead } = Astro.props;
   .ph .lead {
     margin: 1.5rem 0 0;
   }
+  /* "letra chica" dentro del lead (chistes tipo aviso con asterisco) */
+  .ph .lead :global(.letra-chica) {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.72em;
+    color: var(--ink-faint);
+  }
   .ph__line {
     position: absolute;
     left: 50%;

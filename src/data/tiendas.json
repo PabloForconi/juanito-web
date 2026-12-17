@@ -4,11 +4,11 @@
     "plataforma": "Steam (Windows)",
     "url": "https://store.steampowered.com/app/617440/",
     "precio": "USD 5,79",
-    "nota": "El juego completo: más de 80 niveles, 8 mundos, cooperativo local y 81 logros. También hay un paquete «Commercial License» a USD 9,99.",
+    "nota": "El juego completo: más de 80 niveles, 8 mundos, cooperativo local y 81 logros. Para cibercafés, locales o eventos hay una licencia comercial, a USD 9,99.",
     "img": "archivo/galeria/promo/steam-capsula.jpg"
   },
   {
-    "nombre": "Juanito Arcade Mayhem – Soundtrack",
+    "nombre": "Original Soundtrack",
     "plataforma": "Steam (DLC)",
     "url": "https://store.steampowered.com/app/684240/",
     "precio": "USD 2,99",
@@ -16,7 +16,7 @@
     "img": "archivo/galeria/promo/dlc-original-soundtrack.jpg"
   },
   {
-    "nombre": "Juanito Arcade Mayhem – Artbook",
+    "nombre": "The Artbook",
     "plataforma": "Steam (DLC)",
     "url": "https://store.steampowered.com/app/684241/",
     "precio": "USD 1,99",
@@ -24,7 +24,7 @@
     "img": "archivo/galeria/promo/dlc-the-art-book.jpg"
   },
   {
-    "nombre": "Juanito Arcade Mayhem – The Animation",
+    "nombre": "The Animation",
     "plataforma": "Steam (DLC)",
     "url": "https://store.steampowered.com/app/684290/",
     "precio": "USD 0,99",
@@ -32,7 +32,7 @@
     "img": "archivo/galeria/promo/dlc-the-animation.jpg"
   },
   {
-    "nombre": "Juanito Arcade Mayhem – The Art Edition",
+    "nombre": "The Art Edition",
     "plataforma": "Steam (bundle)",
     "url": "https://store.steampowered.com/app/617440/",
     "precio": "USD 10,58",
@@ -43,8 +43,8 @@
     "nombre": "Arcade Mayhem Shooter",
     "plataforma": "App Store (iPhone y iPad)",
     "url": "https://apps.apple.com/us/app/arcade-mayhem-shooter/id937951287",
-    "precio": "Gratis (con compras dentro de la app)",
-    "nota": "4,6 estrellas sobre 455 valoraciones. Última versión: 3.7.3 (diciembre de 2019).",
+    "precio": "Gratis",
+    "nota": "4,6 estrellas sobre 455 valoraciones. Su última actualización salió en diciembre de 2019.",
     "marca": "appstore"
   },
   {
@@ -52,7 +52,7 @@
     "plataforma": "Google Play (Android)",
     "url": "https://play.google.com/store/apps/details?id=air.com.gameever.juanitoarcade",
     "precio": "Gratis",
-    "nota": "La versión que llegó a las 100 mil descargas.",
+    "nota": "4,7 estrellas y más de 10 mil reseñas. Es la versión que llegó a las 100 mil descargas.",
     "marca": "googleplay"
   }
 ]

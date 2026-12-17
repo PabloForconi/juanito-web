@@ -45,11 +45,11 @@ const tiendas = (tiendasData as Tienda[]).map((t) => ({ ...t, cap: maybeAsset(t.
 const resenas = (citasData as Cita[]).filter((c) => c.destacada && c.fuente === 'Reseña de Steam');
 ---
 
-<Base title="Conseguilo" description="Dónde jugar Juanito Arcade Mayhem: Steam, App Store y Google Play.">
+<Base title="Conseguilo" description="Dónde jugar Juanito Arcade Mayhem: Steam para PC, App Store y Google Play (gratis en celulares).">
   <PageHeader
     eyebrow="Conseguilo"
     title='Insert coin <span class="hl">para jugar</span>'
-    lead="Juanito sigue a la venta en Steam (Windows) y gratis en celulares.<br />Los DLC Soundtrack, Artbook y The Animation también están en Steam."
+    lead="Aunque usted no lo crea, Juanito sigue a la venta en Steam para PC (Windows), con sus DLC Soundtrack, Artbook y The Animation. ¿Y en el celular? ¡Sí, también, y GRATIS!*<small class='letra-chica'>*Con publicidad y compras integradas. Algo hay que comer. :P</small>"
   >
     <div class="badges"><StoreBadges align="start" size="lg" /></div>
   </PageHeader>
@@ -124,13 +124,14 @@ const resenas = (citasData as Cita[]).filter((c) => c.destacada && c.fuente === 
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1rem;
   }
+  /* columna flexible: el precio y el «Ir» quedan siempre abajo, parejos en todas las tarjetas */
   .tienda {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr); /* que un precio largo no estire la tarjeta */
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* que un precio largo no estire la tarjeta */
     gap: 0.5rem;
     padding: 1.3rem;
     height: 100%;
-    align-content: start;
   }
   /* DLC y bundle: la cápsula de Steam arriba, de borde a borde */
   .tienda--cap {
@@ -183,7 +184,8 @@ const resenas = (citasData as Cita[]).filter((c) => c.destacada && c.fuente === 
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
   }
   .tienda__foot .chip {
     white-space: normal;

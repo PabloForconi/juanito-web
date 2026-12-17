@@ -14,12 +14,12 @@ export const NAV: NavItem[] = [
   { href: u('/galeria/'), label: 'Galería' },
 ];
 
-/** Secundarias (menú "Más" y footer). */
+/** Secundarias (menú "Bonus" y footer). */
 export const NAV_MORE: NavItem[] = [
-  { href: u('/musica/'), label: 'Música' },
-  { href: u('/juego-de-mesa/'), label: 'Juego de mesa' },
-  { href: u('/pirateria/'), label: 'Piratería' },
+  { href: u('/soundtrack/'), label: 'Soundtrack' },
+  { href: u('/blockits/'), label: 'Blockits!' },
+  { href: u('/piratas/'), label: 'Piratas' },
   { href: u('/creditos/'), label: 'Créditos' },
 ];
 
-export const CTA: NavItem = { href: u('/conseguilo/'), label: 'Conseguilo' };
+export const CTA: NavItem = { href: u('/jugalo/'), label: '¡Jugalo!' };

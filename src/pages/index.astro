@@ -7,17 +7,20 @@ import Marquee from '../components/Marquee.astro';
 import YouTube from '../components/YouTube.astro';
 import StoreBadges from '../components/StoreBadges.astro';
 import { asset } from '../lib/assets';
-import { medios, logoDe } from '../lib/medios';
+import { logoDe } from '../lib/medios';
 
 /**
  * Home simple y de impacto: hero → citas (adorno) → trailer → logos de prensa → mosaico del archivo → CTA.
  * El detalle vive en cada sección; acá solo se invita a entrar.
  */
-// «Hablaron de Juanito»: los 4 medios de más peso que tienen logo (orden de medios.json), en grande
-const logosPrensa = medios
-  .filter((m) => m.logo)
-  .slice(0, 4)
-  .map((m) => ({ nombre: m.nombre, logo: logoDe(m.nombre, 1.35)! }));
+// «Hablaron de Juanito»: los medios de más peso, elegidos a mano (grandes nacionales, IGN y Press Over)
+// en el celular van de a dos: Clarín/Press Over, La Nación/IGN, Infobae/Pocket Gamer
+const destacados = ['Clarín', 'Press Over', 'La Nación', 'IGN España', 'Infobae', 'Pocket Gamer'];
+// algunos logos llevan a la web del medio (por ahora, solo Press Over)
+const linkPrensa: Record<string, string> = {
+  'Press Over': 'https://pressover.news/',
+};
+const logosPrensa = destacados.map((nombre) => ({ nombre, logo: logoDe(nombre, 1.35)!, url: linkPrensa[nombre] }));
 
 const tiles = [
   {
@@ -66,14 +69,14 @@ const tiles = [
   },
   {
     area: 'mesa',
-    href: u('/juego-de-mesa/'),
+    href: u('/blockits/'),
     eyebrow: 'Juego de mesa',
     title: 'Juanito Blockits',
     img: 'archivo/home/mesa.jpg',
   },
   {
     area: 'pirata',
-    href: u('/pirateria/'),
+    href: u('/piratas/'),
     eyebrow: 'Piratería',
     title: 'Los que lo regalaron',
     img: 'archivo/home/pirateria.jpg',
@@ -111,11 +114,18 @@ const tiles = [
           {
             logosPrensa.map((m) => (
               <li>
-                <Image src={m.logo.img} alt={m.nombre} height={m.logo.h * 2} style={`--h:${m.logo.h}px`} />
+                {m.url ? (
+                  <a href={m.url} target="_blank" rel="noopener" title={m.nombre}>
+                    <Image src={m.logo.img} alt={m.nombre} height={m.logo.h * 2} style={`--h:${m.logo.h}px`} />
+                  </a>
+                ) : (
+                  <Image src={m.logo.img} alt={m.nombre} height={m.logo.h * 2} style={`--h:${m.logo.h}px`} />
+                )}
               </li>
             ))
           }
         </ul>
+        <p class="dijeron__otros" data-reveal>Y muchos medios más, de Argentina y del mundo entero.</p>
         <p class="dijeron__mas" data-reveal>
           <a class="btn btn--sm" href={u('/prensa/')}>Ver toda la prensa →</a>
         </p>
@@ -130,10 +140,14 @@ const tiles = [
             <p class="eyebrow">El archivo</p>
             <h2 class="h-display">Todo lo que <span class="hl">pasó</span></h2>
           </div>
-          <p class="lead">
-            La ópera prima de Game Ever Studio, hecha en Buenos Aires para el mundo. Acá vas a encontrar todo: cómo se hizo, quién lo hizo, qué
-            se dijo y lo que hizo la comunidad.
-          </p>
+          <div class="intro">
+            <p class="intro__lema">Hecho en Buenos Aires. Creado para el mundo.</p>
+            <p class="lead">
+              La ópera prima de Game Ever Studio, contada desde adentro: su desarrollo, su gente, sus repercusiones y su comunidad.<br />
+              Años de creatividad, café, bugs inexplicables y decisiones cuestionables a las 3 de la mañana. Acá está todo: lo bueno, lo malo, lo
+              insólito y hasta lo que deberíamos haber mantenido en secreto.
+            </p>
+          </div>
         </div>
 
         <div class="bento">
@@ -177,23 +191,24 @@ const tiles = [
 </Base>
 
 <style>
-  /* Lo que dijeron: logos grandes y parejos (4 en fila; en columna en el celular) */
+  /* Lo que dijeron: logos parejos (6 en fila en PC, 3×2 en tablet, 2×3 en el celular) */
   .dijeron__logos {
     list-style: none;
     margin: clamp(1.8rem, 4vw, 2.6rem) 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     align-items: center;
-    gap: 1.6rem 2rem;
+    gap: 2rem 2.4rem;
   }
   .dijeron__logos li {
     display: grid;
     place-items: center;
+    min-height: 3.2rem;
   }
   .dijeron__logos img {
     display: block;
-    height: var(--h);
+    height: calc(var(--h) * 0.85);
     width: auto;
     max-width: 100%;
     opacity: 0.75;
@@ -202,18 +217,42 @@ const tiles = [
   .dijeron__logos li:hover img {
     opacity: 1;
   }
-  .dijeron__mas {
-    margin: clamp(2.6rem, 5vw, 3.8rem) 0 0;
-    text-align: center;
-  }
-  /* en el celular, uno debajo del otro y más chicos */
-  @media (max-width: 600px) {
+  /* en PC van en fila con el mismo espacio entre logo y logo (no columnas iguales,
+     que dejan huecos distintos porque los logos tienen anchos muy distintos) */
+  @media (min-width: 961px) {
     .dijeron__logos {
-      grid-template-columns: 1fr;
-      gap: 2.8rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
     }
     .dijeron__logos img {
-      height: calc(var(--h) * 0.62);
+      height: calc(var(--h) * 0.68);
+    }
+  }
+  .dijeron__otros {
+    margin: clamp(2.2rem, 4vw, 3rem) 0 0;
+    text-align: center;
+    color: var(--ink-dim);
+    font-family: var(--font-ui);
+  }
+  .dijeron__mas {
+    margin: 1.2rem 0 0;
+    text-align: center;
+  }
+  @media (max-width: 960px) {
+    .dijeron__logos {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.6rem 2rem;
+    }
+  }
+  /* en el celular, de a dos y más chicos */
+  @media (max-width: 600px) {
+    .dijeron__logos {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.4rem 1.4rem;
+    }
+    .dijeron__logos img {
+      height: calc(var(--h) * 0.55);
     }
   }
   .head {
@@ -227,6 +266,31 @@ const tiles = [
   }
   .head--split .lead {
     margin: 0;
+  }
+  /* en el archivo las dos columnas ocupan el mismo alto: la etiqueta arriba, a la
+     altura del lema, y el título abajo, a la altura del final del texto */
+  @media (min-width: 981px) {
+    #archivo .head--split {
+      align-items: stretch;
+    }
+    #archivo .head--split > div:first-child {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+  }
+  /* texto del archivo: un lema arriba y un párrafo */
+  .intro {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .intro__lema {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.05rem, 1.25vw, 1.2rem); /* mismo tamaño que el texto; se destaca por la letra y el color */
+    line-height: 1.6;
+    color: var(--ink);
   }
 
   .trailer {

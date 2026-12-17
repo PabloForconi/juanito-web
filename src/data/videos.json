@@ -31,7 +31,7 @@
   },
   {
     "id": "gameplay-2014",
-    "titulo": "2014 Old Gameplay",
+    "titulo": "Gameplay de 2014",
     "canal": "Game Ever Studio",
     "fecha": "2014",
     "youtubeId": "SEbDL5XdTiE",
@@ -59,14 +59,6 @@
     "nota": "Chicos y grandes jugando en la sala Ar.Cade, el catálogo de videojuegos argentinos de Tecnópolis."
   },
   {
-    "id": "primer-pijama-gratis",
-    "titulo": "Primer Pijama GRATIS!",
-    "canal": "Game Ever Studio",
-    "youtubeId": "t5EmE-euPU0",
-    "categoria": "oficial",
-    "nota": "Anuncio del primer pijama cosmético de regalo. Juanito siempre fue de vestirse para la ocasión (en pijama)."
-  },
-  {
     "id": "speedpaint-stage-8",
     "titulo": "Speed Paint / Stage 8",
     "canal": "Game Ever Studio",
@@ -77,7 +69,7 @@
   },
   {
     "id": "teaser-3d-arcade-life",
-    "titulo": "Juanito Arcade · First Life · 3D Cinematic",
+    "titulo": "First Life · Cinemática 3D",
     "canal": "Game Ever Studio",
     "fecha": "2014-07",
     "youtubeId": "ME8IRqTD8S0",
@@ -87,13 +79,23 @@
   },
   {
     "id": "animatic-opening-2011",
-    "titulo": "Animatic del opening (2011)",
+    "titulo": "Animatic del opening (sin terminar)",
     "canal": "Game Ever Studio",
     "fecha": "2011-04",
     "youtubeId": "XLFcJEjLIM0",
     "categoria": "animacion",
     "inedito": true,
     "nota": "La primera visita de Gluk: aterriza, despierta a Juanito y le da el arma para salvar la Tierra. Juanito se vuelve a dormir. Dos veces."
+  },
+  {
+    "id": "logo-original-2011",
+    "titulo": "Logo original: Juanito vs. las Clonocélulas Mutantes del Espacio Exterior",
+    "canal": "Game Ever Studio",
+    "fecha": "2011-04",
+    "youtubeId": "9skvmGudnOo",
+    "categoria": "animacion",
+    "inedito": true,
+    "nota": "15 segundos de logo animado de los primeros tiempos, cuando Juanito todavía tenía nombre de película clase B."
   },
   {
     "id": "intro-comic-2017",
@@ -115,14 +117,12 @@
     "nota": "El final animado en 2D, con el dedo luminoso de E.T., la placa «TO BE JUANITED» y los créditos completos hasta «Thank you for playing!»."
   },
   {
-    "id": "logo-original-2011",
-    "titulo": "Logo original: Juanito vs. las Clonocélulas Mutantes del Espacio Exterior",
+    "id": "primer-pijama-gratis",
+    "titulo": "Primer Pijama GRATIS!",
     "canal": "Game Ever Studio",
-    "fecha": "2011-04",
-    "youtubeId": "9skvmGudnOo",
+    "youtubeId": "t5EmE-euPU0",
     "categoria": "animacion",
-    "inedito": true,
-    "nota": "15 segundos de logo animado de los primeros tiempos, cuando Juanito todavía tenía nombre de película clase B."
+    "nota": "Anuncio del primer pijama cosmético de regalo. Juanito siempre fue de vestirse para la ocasión (en pijama)."
   },
   {
     "id": "jaba-play-all-bosses",

@@ -27,6 +27,8 @@ npm run assets -- hero      # solo un grupo (hero, logo)
 - Para `npm run assets` hace falta el venv de Python en `tools/.venv`, con psd-tools[composite], pillow, pymupdf y scipy.
 - ffmpeg portable está en `tools/ffmpeg/bin/`.
 - La imagen para compartir el sitio (`public/og.jpg`, una sola para todo el sitio) se arma con `tools/.venv/Scripts/python.exe tools/make_og.py`, a partir de la key art y el logo ya exportados.
+- Los íconos PNG (`favicon.ico`, `apple-touch-icon.png`, `icon-192/512.png`) se arman con `tools/.venv/Scripts/python.exe tools/make_icons.py`, que repite el dibujo de `public/favicon.svg`. Si cambia el SVG, hay que actualizar también el script.
+- `robots.txt`, `sitemap.xml` y `site.webmanifest` se generan en el build (`src/pages/*.ts`). En la vista previa de GitHub Pages, el robots.txt bloquea todo. La home lleva datos estructurados (`WebSite` y `VideoGame`) en `Base.astro`.
 - `tools/.venv` y `tools/ffmpeg` no se versionan. Si faltan, se recrean con:
 
 ```
@@ -67,7 +69,8 @@ python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd
 - **Contenido como datos:** todo el contenido del archivo vive en `src/data/*.json`, tipado en `src/data/types.ts`.
   - Las imágenes se referencian por ruta relativa a `src/assets/` y se resuelven con `asset()` / `maybeAsset()` de `src/lib/assets.ts`. `asset()` falla el build si la ruta no existe.
   - Para agregar una nota, un video o un evento, se edita el JSON. Las páginas no se tocan.
-- **Páginas:** `index` (home), `el-juego`, `historia`, `prensa`, `videos`, `galeria`, `juego-de-mesa`, `pirateria`, `creditos` y `conseguilo`.
+- **Páginas:** `index` (home), `el-juego`, `historia`, `prensa`, `videos`, `galeria`, `soundtrack`, `blockits`, `piratas`, `creditos` y `jugalo`.
+  - Las direcciones coinciden con el nombre del menú. Las viejas (`/musica/`, `/juego-de-mesa/`, `/pirateria/`, `/conseguilo/`) redirigen: `redirects` en `astro.config.mjs` y un 301 en el `.htaccess` del hosting.
   - El menú sale de `src/lib/nav.ts`.
   - Todas usan `Base.astro`, que incluye Nav, Footer y Starfield. Base también revela los elementos marcados con `data-reveal`, con IntersectionObserver y una transición CSS (clase `.is-in`). Usa scroll nativo: el smooth scroll se sacó a pedido del dueño.
   - Las páginas internas abren con `PageHeader.astro`.
@@ -98,6 +101,7 @@ python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd
   - Mientras no haya certificado, sale por http; con certificado, fuerza https.
   - Nada más del hosting se toca: el resto de `public_html` es de gameeverstudio.com, de sus juegos y de livobaires.com.
   - El acceso es con la llave `~/.ssh/gameever_greengeeks`, nunca con contraseña.
+  - Certificado: AutoSSL emitió uno comodín (`*.juanitoarcade.ar` + `juanitoarcade.ar`), vence el 16/03/2027 y se renueva solo. El 16/12/2026 una pasada de AutoSSL instaló otro sin `juanitoarcade.ar` (Chrome: ERR_CERT_COMMON_NAME_INVALID). Se arregló reinstalando el comodín con `uapi SSL fetch_cert_info` + `uapi SSL install_ssl` (valores URI-encoded). Si vuelve a pasar, repetir eso.
 - GitHub Pages queda como vista previa, con `noindex`.
 - "Publicá" = subir la versión + commit + push + `npm run deploy`.
 

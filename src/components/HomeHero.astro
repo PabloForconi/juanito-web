@@ -408,7 +408,7 @@ const clonos = [
       .from(img(juanito), { xPercent: -45, opacity: 0, duration: 0.9 }, 0)
       .from(img(gluk), { xPercent: 50, yPercent: -20, rotate: 14, opacity: 0, duration: 1 }, 0.05)
       .from(logo, { scale: 0.7, opacity: 0, duration: 0.7, ease: 'back.out(1.8)' }, 0.1)
-      .to(logo, { keyframes: glitchFrames(), duration: 0.4, ease: 'none' }, 0.75)
+      .to(logo, { keyframes: glitchFrames(), ease: 'none' }, 0.75)
       .from(hero.querySelectorAll('[data-in]'), { y: 18, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.3)
       .from(clonos.map(img), { scale: 0, opacity: 0, duration: 0.6, stagger: { each: 0.05, from: 'random' }, ease: 'back.out(2.2)' }, 0.2);
 
@@ -457,11 +457,37 @@ const clonos = [
     });
   }
 
+  /**
+   * Glitch del logo: dos golpes fuertes, pausa, uno más suave, pausa y tres cortitos.
+   * El halo verde queda durante todo el glitch y al final se apaga de a poco.
+   * Todos los cuadros tienen las mismas tres sombras, así GSAP puede interpolarlas.
+   */
   function glitchFrames() {
-    const f = (x: number, a: number) => ({
+    const f = (x: number, a: number, duration: number, glow = 0.4) => ({
       x,
-      filter: `drop-shadow(${a}px 0 0 rgba(255,0,93,.85)) drop-shadow(${-a}px 0 0 rgba(0,240,255,.85)) drop-shadow(0 0 2.4vw rgba(44,224,108,.4))`,
+      duration,
+      filter:
+        `drop-shadow(${a}px 0 0 rgba(255,0,93,${a ? 0.85 : 0})) ` +
+        `drop-shadow(${-a}px 0 0 rgba(0,240,255,${a ? 0.85 : 0})) ` +
+        `drop-shadow(0 0 2.4vw rgba(44,224,108,${glow}))`,
     });
-    return [f(-6, 5), f(5, -4), f(-2, 3), f(3, -6), f(0, 0), { x: 0, filter: '' }];
+    return [
+      // dos golpes fuertes
+      f(-7, 6, 0.05), f(6, -5, 0.05), f(0, 0, 0.04),
+      f(-5, 7, 0.05), f(7, -6, 0.05), f(0, 0, 0.04),
+      // pausa
+      f(0, 0, 0.28),
+      // golpe menos fuerte
+      f(-4, 4, 0.05), f(3, -3, 0.05), f(0, 0, 0.04),
+      // pausa
+      f(0, 0, 0.22),
+      // corto, corto, corto
+      f(-2, 2, 0.04), f(0, 0, 0.07),
+      f(2, -2, 0.04), f(0, 0, 0.07),
+      f(-1, 1, 0.04), f(0, 0, 0.05),
+      // el halo se apaga suave y después se limpia el filtro (ya no se ve nada)
+      f(0, 0, 0.6, 0),
+      { filter: 'none', duration: 0 },
+    ];
   }
 </script>

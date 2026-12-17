@@ -1,6 +1,8 @@
 ---
 import { u } from '../lib/url';
-import logo from '../assets/logo/logo.svg';
+import { Image } from 'astro:assets';
+// el logo pintado (el de la home); antes iba el vectorial, logo.svg
+import logo from '../assets/logo/logo-pintado.png';
 import { NAV, NAV_MORE, CTA } from '../lib/nav';
 
 const path = Astro.url.pathname;
@@ -11,7 +13,7 @@ const isActive = (href: string) => path === href || path.startsWith(href);
 <header class:list={['nav', isHome && 'nav--home']} data-nav>
   <div class="nav__inner">
     <a class="nav__logo" href={u('/')} aria-label="Inicio · Juanito Arcade Mayhem">
-      <img src={logo.src} width={logo.width} height={logo.height} alt="" />
+      <Image src={logo} alt="" height={100} widths={[170, 340, 500]} sizes="170px" loading="eager" />
     </a>
 
     <nav class="nav__links" aria-label="Principal">
@@ -23,7 +25,7 @@ const isActive = (href: string) => path === href || path.startsWith(href);
         ))
       }
       <div class="nav__more">
-        <button type="button" aria-expanded="false" aria-haspopup="true" data-more>Más</button>
+        <button type="button" class:list={[NAV_MORE.some((i) => isActive(i.href)) && 'is-active']} aria-expanded="false" aria-haspopup="true" data-more>Bonus</button>
         <div class="nav__dropdown" data-dropdown hidden>
           {
             NAV_MORE.map((i) => (
@@ -65,7 +67,7 @@ const isActive = (href: string) => path === href || path.startsWith(href);
 </header>
 
 <style>
-  /* barra flotante tipo "pill" de vidrio */
+  /* barra flotante de vidrio, con el redondeo de las tarjetas */
   .nav {
     position: fixed;
     inset: 0 0 auto;
@@ -87,7 +89,7 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     height: 60px;
     padding: 0 8px 0 18px;
     border: 1px solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius); /* el mismo redondeo que las tarjetas */
     transition: background 0.35s, border-color 0.35s, backdrop-filter 0.35s, box-shadow 0.35s;
   }
   .nav.is-solid .nav__inner,
@@ -108,7 +110,7 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     pointer-events: none;
   }
   .nav__logo img {
-    height: 34px;
+    height: 44px; /* bien grande, dentro de la barra (60px) */
     width: auto;
   }
   .nav__links {
@@ -136,9 +138,11 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     color: var(--ink);
     background: rgb(255 255 255 / 0.06);
   }
-  .nav__links > a[aria-current='page'] {
-    color: var(--ink);
-    background: rgb(255 255 255 / 0.08);
+  /* la sección en la que estás, en verde encendido */
+  .nav__links > a[aria-current='page'],
+  .nav__more > button.is-active {
+    color: var(--green-neon);
+    background: rgb(44 224 108 / 0.1);
   }
   .nav__more {
     position: relative;
@@ -181,6 +185,9 @@ const isActive = (href: string) => path === href || path.startsWith(href);
   .nav__dropdown a:hover,
   .nav__dropdown a[aria-current='page'] {
     background: rgb(255 255 255 / 0.07);
+  }
+  .nav__dropdown a[aria-current='page'] {
+    color: var(--green-neon);
   }
   .nav__cta {
     margin-left: 0.4rem;
@@ -280,10 +287,24 @@ const isActive = (href: string) => path === href || path.startsWith(href);
       display: block;
       margin-left: 0.5rem;
     }
+    /* en el celular: joystick a la izquierda, logo al centro y menú a la derecha */
+    .nav__inner {
+      position: relative;
+      padding: 0 8px;
+    }
     .nav__arcade {
-      margin-left: auto;
+      order: -1;
+      margin-left: 0;
       width: 44px;
       height: 44px;
+    }
+    .nav__logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .nav__burger {
+      margin-left: auto;
     }
   }
 </style>

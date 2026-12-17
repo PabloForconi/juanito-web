@@ -54,8 +54,8 @@ const redes = [
       <p class="eyebrow">Archivo</p>
       {NAV.map((i) => <a href={i.href}>{i.label}</a>)}
     </nav>
-    <nav aria-label="Más" class="footer__col">
-      <p class="eyebrow">Y mucho más</p>
+    <nav aria-label="Bonus" class="footer__col">
+      <p class="eyebrow">Bonus</p>
       {[...NAV_MORE, CTA].map((i) => <a href={i.href}>{i.label}</a>)}
     </nav>
   </div>
@@ -63,7 +63,7 @@ const redes = [
     <span>© 2011–2026 Game Ever Studio. Juanito, Gluk y los millones de clonocélulas son propiedad de Game Ever.</span>
     <!-- solo se ve la versión; el commit y la fecha quedan en atributos para chequear -->
     <span class="footer__ver" data-commit={BUILD.commit} data-built={BUILD.date}>Versión {BUILD.version}</span>
-    <a class="footer__insert" href={u('/historia/#records')} title="High scores">INSERT COIN ▮</a>
+    <a class="footer__insert" href={u('/jugalo/')} title="¡Jugalo!">INSERT COIN ▮</a>
   </div>
 </footer>
 
@@ -179,12 +179,19 @@ const redes = [
     color: var(--lime);
     text-decoration: none;
     letter-spacing: 0.15em;
-    /* dos estados, encendido y apagado, sin paso intermedio (0,7 s cada uno) */
-    animation: blink 1.4s step-end infinite;
+    /* dos estados, encendido y apagado, sin paso intermedio (0,45 s cada uno) */
+    animation: blink 0.9s step-end infinite;
   }
   @keyframes blink {
     0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
+    50% { opacity: 0.15; }
+  }
+  /* en PC los links arrancan donde arranca el texto de la etiqueta (después del punto verde) */
+  @media (min-width: 801px) {
+    .footer__col a {
+      margin-left: 24px;
+      justify-self: start;
+    }
   }
   @media (max-width: 800px) {
     .footer__grid {

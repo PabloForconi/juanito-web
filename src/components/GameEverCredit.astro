@@ -15,7 +15,7 @@ const widths = { sm: 72, md: 104, lg: 150 };
 const w = widths[size];
 ---
 
-<a class:list={['ge', `ge--${size}`, stacked && 'ge--stacked', byline && 'ge--byline']} href="https://game-ever.github.io/gameever-web/es/" target="_blank" rel="noopener" aria-label={after ? `Game Ever Studio ${after}` : `${label} Game Ever Studio`.trim()}>
+<a class:list={['ge', `ge--${size}`, stacked && 'ge--stacked', byline && 'ge--byline']} href="https://gameeverstudio.com/es/" target="_blank" rel="noopener" aria-label={after ? `Game Ever Studio ${after}` : `${label} Game Ever Studio`.trim()}>
   {!after && label && <span class="ge__label">{label}</span>}
   <Image src={ge} alt="Game Ever" widths={[w, w * 2]} sizes={`${w}px`} style={byline ? undefined : `width:${w}px`} />
   {after && (
@@ -76,11 +76,11 @@ const w = widths[size];
   .ge--stacked .ge__txt {
     margin-right: -0.45em;
   }
-  /* Centrado óptico: el logo tiene la flecha rosa a la derecha, así que las letras
-     "GAME EVER" quedan a la izquierda del centro de la imagen (39% del ancho).
-     Corremos la imagen para que las letras queden alineadas con el resto. */
+  /* Centrado óptico a medias: la flecha rosa deja las letras "GAME EVER" a la
+     izquierda del centro de la imagen. Con 11% las letras quedaban justo al centro;
+     el dueño eligió la mitad (5,5%), entre eso y la imagen centrada tal cual. */
   .ge--stacked img {
-    translate: 11% 0;
+    translate: 5.5% 0;
   }
 
   /* Variante "firma": texto chico arriba, logo abajo, alineado a la izquierda */

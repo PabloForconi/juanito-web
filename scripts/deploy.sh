@@ -31,9 +31,15 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} !^juanitoarcade\.ar$ [NC]
 RewriteRule ^(.*)$ $ESQ://juanitoarcade.ar/\$1 [R=301,L,NE]
 $FORZAR
+# Direcciones viejas de las páginas (se renombraron en 12/2026)
+RewriteRule ^musica/?$ $ESQ://juanitoarcade.ar/soundtrack/ [R=301,L]
+RewriteRule ^juego-de-mesa/?$ $ESQ://juanitoarcade.ar/blockits/ [R=301,L]
+RewriteRule ^pirateria/?$ $ESQ://juanitoarcade.ar/piratas/ [R=301,L]
+RewriteRule ^conseguilo/?$ $ESQ://juanitoarcade.ar/jugalo/ [R=301,L]
 </IfModule>
 <IfModule mod_mime.c>
 AddType audio/ogg .opus
+AddType application/manifest+json .webmanifest
 </IfModule>
 <IfModule mod_expires.c>
 ExpiresActive On
@@ -42,6 +48,10 @@ ExpiresByType application/javascript "access plus 1 year"
 ExpiresByType text/javascript "access plus 1 year"
 ExpiresByType image/webp "access plus 1 year"
 ExpiresByType font/woff2 "access plus 1 year"
+# archivos de public/ sin huella en el nombre (og.jpg, íconos): una semana
+ExpiresByType image/png "access plus 1 week"
+ExpiresByType image/jpeg "access plus 1 week"
+ExpiresByType image/x-icon "access plus 1 week"
 </IfModule>
 EOF
 
@@ -56,7 +66,7 @@ rm -rf ~/ja-nuevo ~/ja-viejo
 echo listo"
 
 echo "== Revisión"
-for p in "" el-juego/ historia/ prensa/ videos/ galeria/ juego-de-mesa/ pirateria/ creditos/ conseguilo/ musica/ og.jpg no-existe/; do
+for p in "" el-juego/ historia/ prensa/ videos/ galeria/ blockits/ piratas/ creditos/ jugalo/ soundtrack/ og.jpg robots.txt sitemap.xml site.webmanifest favicon.ico apple-touch-icon.png no-existe/; do
   printf '%s /%s\n' "$(curl -s -o /dev/null -w '%{http_code}' --resolve "$DOM:80:$IP" --resolve "$DOM:443:$IP" "$ESQ://$DOM/$p")" "$p"
 done
 curl -s --resolve "$DOM:80:$IP" --resolve "$DOM:443:$IP" "$ESQ://$DOM/" | grep -o 'Versión [0-9.]*' | head -1

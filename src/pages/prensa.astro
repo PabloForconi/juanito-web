@@ -39,9 +39,6 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
     title='Lo que se dijo <span class="hl">de Juanito</span>'
     lead="Un montón de notas, reseñas, programas de radio y entrevistas en video.<br />De Clarín a un portal iraní, pasando por IGN España."
   >
-    <nav class="jump" aria-label="Secciones">
-      <a href="#notas">Notas</a><a href="#radio">Radio</a><a href="#tv">TV y entrevistas</a><a href="#taringa">Taringa!</a>
-    </nav>
   </PageHeader>
 
   <section class="section" id="notas">
@@ -226,26 +223,6 @@ const comentariosTaringa = (citasData as Cita[]).filter((c) => c.destacada && c.
   }
   .tcoms .h3 {
     margin: 0 0 1rem;
-  }
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 1.5rem;
-  }
-  .jump a {
-    font-family: var(--font-ui);
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface);
-  }
-  .jump a:hover {
-    color: var(--lime);
-    background: rgb(255 255 255 / 0.07);
   }
   section[id] {
     scroll-margin-top: 100px;

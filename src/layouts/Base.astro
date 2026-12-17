@@ -35,6 +35,32 @@ const ogImage = new URL(u('/og.jpg'), Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 // La copia de GitHub Pages es solo vista previa: el sitio oficial es juanitoarcade.ar (que no salga en buscadores)
 const vistaPrevia = Astro.site?.hostname.endsWith('github.io') ?? false;
+// Datos estructurados (para Google) solo en la home: el sitio y el juego
+const esHome = Astro.url.pathname === u('/');
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: `${SITE} · El archivo`, url: new URL(u('/'), Astro.site).href, inLanguage: 'es' },
+    {
+      '@type': 'VideoGame',
+      name: SITE,
+      url: 'https://store.steampowered.com/app/617440/',
+      image: ogImage,
+      description: 'Arcade de acción que mezcla la mecánica de Pang con bullet hell: Juanito, un chico en pijama, salva ocho videojuegos infectados por las clonocélulas.',
+      genre: ['Arcade', 'Acción', 'Shoot \'em up'],
+      gamePlatform: ['PC (Windows)', 'Android', 'iOS'],
+      datePublished: '2017-08-03',
+      inLanguage: ['es', 'en'],
+      author: { '@type': 'Organization', name: 'Game Ever Studio', url: 'https://gameeverstudio.com/' },
+      publisher: { '@type': 'Organization', name: 'Game Ever Studio', url: 'https://gameeverstudio.com/' },
+      sameAs: [
+        'https://store.steampowered.com/app/617440/',
+        'https://play.google.com/store/apps/details?id=air.com.gameever.juanitoarcade',
+        'https://apps.apple.com/us/app/arcade-mayhem-shooter/id937951287',
+      ],
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -61,8 +87,12 @@ const vistaPrevia = Astro.site?.hostname.endsWith('github.io') ?? false;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <link rel="canonical" href={pageUrl} />
+    <link rel="icon" href={u('/favicon.ico')} sizes="48x48" />
     <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+    <link rel="manifest" href={u('/site.webmanifest')} />
     <title>{fullTitle}</title>
+    {esHome && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
     <script is:inline>
       document.documentElement.classList.add('js');
       try {

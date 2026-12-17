@@ -103,18 +103,8 @@ const artbook = galeria.filter((g) => g.categoria === 'artbook');
 const portadaArtbook = maybeAsset(artbook[0]?.img);
 ---
 
-<Base title="Galería" description="Arte, afiches, merch y el fan art de Juanito Arcade Mayhem.">
+<Base title="Galería" description="Arte, afiches, disfraces, fondos de pantalla y el fan art de Juanito Arcade Mayhem.">
   <PageHeader eyebrow="Galería" title='Arte, afiches <span class="hl">y fan art</span>' lead="Afiches, concept art, fondos, merch y los dibujos que hizo la comunidad.">
-    <nav class="jump" aria-label="Categorías">
-      {presentes.map((c) => (
-        <>
-          <a href={`#${c.id}`}>{c.titulo}</a>
-          {c.id === 'afiche' && <a href="#disfraces">Disfraces</a>}
-        </>
-      ))}
-      {artbook.length > 0 && <a href="#artbook">Artbook</a>}
-      <a href="#fanart">Fan art</a>
-    </nav>
   </PageHeader>
 
   {
@@ -249,26 +239,6 @@ const portadaArtbook = maybeAsset(artbook[0]?.img);
 </Base>
 
 <style>
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 1.5rem;
-  }
-  .jump a {
-    font-family: var(--font-ui);
-    font-weight: 500;
-    color: var(--ink);
-    text-decoration: none;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface);
-  }
-  .jump a:hover {
-    color: var(--lime);
-    background: rgb(255 255 255 / 0.07);
-  }
   section[id] {
     scroll-margin-top: 100px;
   }

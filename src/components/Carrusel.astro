@@ -165,7 +165,7 @@ const { items, nombre, chico = false } = Astro.props;
      según la posición) y la sombra se achica cuando suben. Solo translate/scale: no repinta. */
   .wc:not(.wc--chico) .wc__card img,
   .wc:not(.wc--chico) .wc__item::after {
-    animation: var(--flota) calc(3.4s + mod(var(--i), 3) * 0.55s) ease-in-out calc(var(--i) * -1.37s) infinite alternate;
+    animation: var(--flota) calc(2.3s + mod(var(--i), 3) * 0.4s) ease-in-out calc(var(--i) * -0.97s) infinite alternate;
   }
   .wc:not(.wc--chico) .wc__card img {
     --flota: flota;
