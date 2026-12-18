@@ -23,10 +23,11 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean; // páginas que no van a los buscadores (por ejemplo el 404)
 }
 
 const SITE = 'Juanito Arcade Mayhem';
-const { title, description = 'El archivo de Juanito Arcade Mayhem: el juego, su historia, la prensa, los videos, el arte y la comunidad.' } =
+const { title, noindex = false, description = 'El archivo de Juanito Arcade Mayhem, el arcade de Game Ever Studio: Juanito y Gluk contra las clonocélulas. Su historia, la prensa, los videos, el arte y la comunidad.' } =
   Astro.props;
 const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · El archivo`;
 // Vista previa al compartir (WhatsApp, redes): una sola imagen para todo el sitio
@@ -35,14 +36,33 @@ const ogImage = new URL(u('/og.jpg'), Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 // La copia de GitHub Pages es solo vista previa: el sitio oficial es juanitoarcade.ar (que no salga en buscadores)
 const vistaPrevia = Astro.site?.hostname.endsWith('github.io') ?? false;
+// Contador de visitas (Cloudflare Web Analytics, cuenta de Game Ever: sin cookies ni datos personales).
+// Solo en el sitio en vivo: ni en local ni en la vista previa de GitHub Pages.
+const enVivo = import.meta.env.PROD && Astro.site?.hostname === 'juanitoarcade.ar';
 // Datos estructurados (para Google) solo en la home: el sitio y el juego
 const esHome = Astro.url.pathname === u('/');
+const home = new URL(u('/'), Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', name: `${SITE} · El archivo`, url: new URL(u('/'), Astro.site).href, inLanguage: 'es' },
+    {
+      '@type': 'WebSite',
+      name: `${SITE} · El archivo`,
+      url: home,
+      inLanguage: 'es',
+      about: { '@id': `${home}#juego` },
+      publisher: { '@id': `${home}#gameever` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${home}#gameever`,
+      name: 'Game Ever Studio',
+      url: 'https://gameeverstudio.com/',
+      address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+    },
     {
       '@type': 'VideoGame',
+      '@id': `${home}#juego`,
       name: SITE,
       url: 'https://store.steampowered.com/app/617440/',
       image: ogImage,
@@ -51,8 +71,11 @@ const ld = {
       gamePlatform: ['PC (Windows)', 'Android', 'iOS'],
       datePublished: '2017-08-03',
       inLanguage: ['es', 'en'],
-      author: { '@type': 'Organization', name: 'Game Ever Studio', url: 'https://gameeverstudio.com/' },
-      publisher: { '@type': 'Organization', name: 'Game Ever Studio', url: 'https://gameeverstudio.com/' },
+      playMode: ['SinglePlayer', 'CoOp'],
+      numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2 },
+      musicBy: { '@type': 'Person', name: 'Mariano Guerino' },
+      author: { '@id': `${home}#gameever` },
+      publisher: { '@id': `${home}#gameever` },
       sameAs: [
         'https://store.steampowered.com/app/617440/',
         'https://play.google.com/store/apps/details?id=air.com.gameever.juanitoarcade',
@@ -70,7 +93,7 @@ const ld = {
     {fuentes.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {vistaPrevia && <meta name="robots" content="noindex" />}
+    {(vistaPrevia || noindex) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#05090d" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -99,6 +122,16 @@ const ld = {
         if (localStorage.getItem('juanito-arcade') === '1') document.documentElement.classList.add('arcade');
       } catch (e) {}
     </script>
+    {
+      enVivo && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "c948ecabc2cb47da9fb38c048417c7d7"}'
+        />
+      )
+    }
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>

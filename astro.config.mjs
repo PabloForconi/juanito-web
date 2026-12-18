@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 // (http://localhost:4321/). Cuando haya dominio propio, BASE_PATH pasa a "/".
 const base = process.env.BASE_PATH ?? '/';
 // Astro no le suma el base path al destino de las redirecciones: se lo sumamos acá
+/** @param {string} ruta */
 const ir = (ruta) => `${base.replace(/\/$/, '')}${ruta}`;
 
 export default defineConfig({

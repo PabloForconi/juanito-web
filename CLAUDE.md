@@ -103,6 +103,8 @@ python -m venv tools/.venv && tools/.venv/Scripts/python.exe -m pip install "psd
   - El acceso es con la llave `~/.ssh/gameever_greengeeks`, nunca con contraseña.
   - Certificado: AutoSSL emitió uno comodín (`*.juanitoarcade.ar` + `juanitoarcade.ar`), vence el 16/03/2027 y se renueva solo. El 16/12/2026 una pasada de AutoSSL instaló otro sin `juanitoarcade.ar` (Chrome: ERR_CERT_COMMON_NAME_INVALID). Se arregló reinstalando el comodín con `uapi SSL fetch_cert_info` + `uapi SSL install_ssl` (valores URI-encoded). Si vuelve a pasar, repetir eso.
 - GitHub Pages queda como vista previa, con `noindex`.
+- Visitas: Cloudflare Web Analytics (cuenta de Game Ever, sin cookies). El script está en `Base.astro` y solo sale en el build para juanitoarcade.ar: no en local ni en la vista previa.
+- Buscadores: Google Search Console (cuenta de Game Ever, propiedad `https://juanitoarcade.ar/`), verificada con `public/googlee5eacfe2a80cd475.html`. Ese archivo no se borra nunca.
 - "Publicá" = subir la versión + commit + push + `npm run deploy`.
 
 - `docs/` **no se versiona**: está en `.gitignore` y queda solo en la PC, porque es documentación interna y el repo es público.

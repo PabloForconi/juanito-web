@@ -6,15 +6,13 @@ import { u } from '../lib/url';
 import { asset } from '../lib/assets';
 
 const gluk = asset('characters/gluk.png');
-const clono = asset('hero/clonos/clono-at-1.png');
 ---
 
-<Base title="Página no encontrada" description="Esta página fue infectada por las clonocélulas.">
+<Base title="Página no encontrada" description="Esta página fue infectada por las clonocélulas." noindex>
   <main class="nf">
     <div class="container nf__in">
       <div class="nf__art" aria-hidden="true">
         <Image class="nf__gluk" src={gluk} alt="" widths={[280, 560]} sizes="280px" loading="eager" />
-        <Image class="nf__clono" src={clono} alt="" widths={[120, 240]} sizes="120px" loading="eager" />
       </div>
       <p class="nf__code">Error 404</p>
       <h1 class="h-display">Esta página fue <span class="hl">infectada</span></h1>
@@ -49,14 +47,6 @@ const clono = asset('hero/clonos/clono-at-1.png');
     width: 100%;
     height: auto;
     rotate: -6deg;
-  }
-  .nf__clono {
-    position: absolute;
-    right: -18%;
-    top: -8%;
-    width: 42%;
-    height: auto;
-    rotate: 14deg;
   }
   .nf__code {
     margin: 0 0 0.6rem;

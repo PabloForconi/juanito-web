@@ -8,6 +8,11 @@ import GameEverCredit from './GameEverCredit.astro';
 import { INSTAGRAM } from '../lib/redes';
 
 // Redes como íconos chicos (trazos estilo Lucide). Steam y Game Ever ya están en otros lados del sitio.
+// Con el sitio en vivo la versión no se muestra: en su lugar va el crédito de quien hizo la web.
+// Poner true para volver a ver «Versión X.Y.Z» mientras se desarrolla. La versión, el commit y la
+// fecha quedan siempre en atributos (data-version, etc.): el deploy los lee para chequear.
+const SHOW_VERSION = false;
+
 const redes = [
   {
     label: 'YouTube',
@@ -61,8 +66,20 @@ const redes = [
   </div>
   <div class="container footer__bottom">
     <span>© 2011–2026 Game Ever Studio. Juanito, Gluk y los millones de clonocélulas son propiedad de Game Ever.</span>
-    <!-- solo se ve la versión; el commit y la fecha quedan en atributos para chequear -->
-    <span class="footer__ver" data-commit={BUILD.commit} data-built={BUILD.date}>Versión {BUILD.version}</span>
+    <span class="footer__ver" data-version={BUILD.version} data-commit={BUILD.commit} data-built={BUILD.date}>
+      {
+        SHOW_VERSION ? (
+          `Versión ${BUILD.version}`
+        ) : (
+          <>
+            Desarrollado por{' '}
+            <a href="https://playbold.agency/" target="_blank" rel="noopener">
+              playbold.agency
+            </a>
+          </>
+        )
+      }
+    </span>
     <a class="footer__insert" href={u('/jugalo/')} title="¡Jugalo!">INSERT COIN ▮</a>
   </div>
 </footer>
@@ -174,6 +191,12 @@ const redes = [
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     opacity: 0.8;
+  }
+  .footer__ver a {
+    color: var(--ink-dim);
+  }
+  .footer__ver a:hover {
+    color: var(--lime);
   }
   .footer__insert {
     color: var(--lime);

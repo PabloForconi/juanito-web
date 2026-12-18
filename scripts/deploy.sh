@@ -53,6 +53,13 @@ ExpiresByType image/png "access plus 1 week"
 ExpiresByType image/jpeg "access plus 1 week"
 ExpiresByType image/x-icon "access plus 1 week"
 </IfModule>
+<IfModule mod_headers.c>
+# Los demás encabezados de seguridad (HSTS, X-Frame-Options, nosniff) los pone el hosting
+# Al salir hacia otro sitio, solo se pasa el dominio, no la dirección completa
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+# Permisos que el sitio nunca usa (los videos de YouTube y TikTok no los necesitan)
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+</IfModule>
 EOF
 
 echo "== Subida"
@@ -66,7 +73,8 @@ rm -rf ~/ja-nuevo ~/ja-viejo
 echo listo"
 
 echo "== Revisión"
-for p in "" el-juego/ historia/ prensa/ videos/ galeria/ blockits/ piratas/ creditos/ jugalo/ soundtrack/ og.jpg robots.txt sitemap.xml site.webmanifest favicon.ico apple-touch-icon.png no-existe/; do
+for p in "" el-juego/ historia/ prensa/ videos/ galeria/ blockits/ piratas/ creditos/ jugalo/ soundtrack/ og.jpg robots.txt sitemap.xml site.webmanifest favicon.ico apple-touch-icon.png googlee5eacfe2a80cd475.html no-existe/; do
   printf '%s /%s\n' "$(curl -s -o /dev/null -w '%{http_code}' --resolve "$DOM:80:$IP" --resolve "$DOM:443:$IP" "$ESQ://$DOM/$p")" "$p"
 done
-curl -s --resolve "$DOM:80:$IP" --resolve "$DOM:443:$IP" "$ESQ://$DOM/" | grep -o 'Versión [0-9.]*' | head -1
+# la versión ya no se ve en el pie (va el crédito): se lee del atributo data-version
+curl -s --resolve "$DOM:80:$IP" --resolve "$DOM:443:$IP" "$ESQ://$DOM/" | grep -o 'data-version="[0-9.]*"' | head -1
